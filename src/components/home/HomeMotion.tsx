@@ -61,20 +61,21 @@ export default function HomeMotion() {
           });
         }
 
-        /* openings — pinned sideways travel with doors opening on cue */
+        /* openings — pinned sideways travel with doors opening on cue (phones too:
+           vertical swipes drive the row sideways, each door swings open mid-screen) */
         const openings = document.querySelector<HTMLElement>('.openings');
         const track = document.querySelector<HTMLElement>('.openings__track');
-        if (openings && track && wide) {
+        if (openings && track) {
           openings.classList.add('is-pinned');
           const distance = () => Math.max(0, track.scrollWidth - track.clientWidth);
           const tl = gsap.timeline({
-            scrollTrigger: { trigger: openings, start: 'top top', end: () => `+=${distance() + window.innerHeight * 0.35}`, pin: true, scrub: 0.7, invalidateOnRefresh: true },
+            scrollTrigger: { trigger: openings, start: 'top top', end: () => `+=${distance() * (wide ? 1 : 0.85) + window.innerHeight * 0.35}`, pin: true, anticipatePin: 1, scrub: wide ? 0.7 : 0.5, invalidateOnRefresh: true },
           });
           tl.to(track, { x: () => -distance(), ease: 'none' });
           gsap.utils.toArray<HTMLElement>('.dw').forEach((dw) => {
             gsap.fromTo(dw, { '--open': 0 }, {
               '--open': 1, ease: 'power2.inOut',
-              scrollTrigger: { trigger: dw, containerAnimation: tl, start: 'left 78%', end: 'left 38%', scrub: true },
+              scrollTrigger: { trigger: dw, containerAnimation: tl, start: wide ? 'left 78%' : 'left 85%', end: wide ? 'left 38%' : 'left 30%', scrub: true },
             });
           });
           return () => openings.classList.remove('is-pinned');

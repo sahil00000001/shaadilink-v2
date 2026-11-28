@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import HeroGate from '@/components/home/HeroGate';
 import HomeMotion from '@/components/home/HomeMotion';
-import { Manifesto, Openings, Collection, Album, Features, Traditions, PricingBand, FinalCall } from '@/components/home/Sections';
+import { Manifesto, Openings, Band, Collection, Album, Features, Traditions, PricingBand, FinalCall } from '@/components/home/Sections';
 import Faq from '@/components/Faq';
 import { Split } from '@/components/Text';
 import JsonLd from '@/components/JsonLd';
 import { designs, getDesign, home, traditions, pick } from '@/lib/catalog';
 import { KIND_META } from '@/lib/taxonomy';
-import { SITE } from '@/lib/site';
+import { SITE, LANGUAGES } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} · Painted wedding invitations, one link for every ritual` },
@@ -35,10 +35,12 @@ export default function HomePage() {
       <HeroGate designCount={designs.length} />
       <Manifesto />
       <Openings />
+      <Band a={['Haldi', 'Mehendi', 'Sangeet', 'Baraat', 'Pheras', 'Vidaai', 'Reception']} b={['One link', 'Every ritual', 'Every family', 'Every guest']} />
       <Collection feature={feature} columns={columns} occasionCounts={occasionCounts} total={designs.length} />
       <Album trio={pick(['rajwada-bagh', 'kutch-toran', 'noor-bagh'])} />
       <Features />
       <Traditions ceremonies={ceremonies} />
+      <Band night a={LANGUAGES.map((l) => l.label)} b={['Your words', 'your script', 'your family’s way']} />
       <PricingBand />
       <section className="section surface-paper grain" id="faq" aria-labelledby="faq-title">
         <div className="wrap faq-layout">

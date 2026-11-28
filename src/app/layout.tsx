@@ -10,6 +10,7 @@ import '@/styles/chrome.css';
 import '@/styles/components.css';
 import '@/styles/home.css';
 import '@/styles/pages.css';
+import '@/styles/motion.css';
 
 /** Critical fonts, preloaded so the first layout already has them (no swap relayout). */
 const PRELOAD = ['/fonts/instrument-serif-latin.woff2', '/fonts/instrument-serif-italic-latin.woff2', '/fonts/manrope-latin.woff2'];
@@ -49,6 +50,16 @@ scan(document);
 var lio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.querySelectorAll('img[data-src]').forEach(function(i){i.src=i.getAttribute('data-src');i.removeAttribute('data-src');});lio.unobserve(e.target);}});},{rootMargin:'100% 0px'});
 document.querySelectorAll('[data-lazy]').forEach(function(el){lio.observe(el);});
 new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.hasAttribute&&n.hasAttribute('data-reveal'))io.observe(n);scan(n);}});});}).observe(document.body,{childList:true,subtree:true});
+if(matchMedia('(max-width: 640px)').matches)document.querySelectorAll('.fcol[open]').forEach(function(d){d.removeAttribute('open');});
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+var fx=document.createElement('div');fx.className='tapfx';fx.setAttribute('aria-hidden','true');document.body.appendChild(fx);
+var C=['#e8a33d','#b81e3c','#e2c688','#faf4e8','#e0566c','#c9a35f'];
+var gone=function(){this.remove();};
+addEventListener('pointerdown',function(e){if(fx.childElementCount>60||e.button>0)return;
+var x=e.clientX,y=e.clientY,ring=document.createElement('b');ring.style.cssText='left:'+x+'px;top:'+y+'px';ring.onanimationend=gone;fx.appendChild(ring);
+for(var i=0;i<10;i++){var s=document.createElement('i'),a=i/10*6.2832+Math.random()*0.6,r=34+Math.random()*52;
+s.style.cssText='left:'+x+'px;top:'+y+'px;background:'+C[i%6]+';--x:'+(Math.cos(a)*r).toFixed(1)+'px;--y:'+(Math.sin(a)*r-22).toFixed(1)+'px;--r:'+((Math.random()*540-270)|0)+'deg';
+s.onanimationend=gone;fx.appendChild(s);}},{passive:true});}
 })();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -59,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <a href="#main" className="skip-link">Skip to content</a>
+        <div className="progress" aria-hidden="true" />
         <Header />
         <main id="main">{children}</main>
         <Footer />

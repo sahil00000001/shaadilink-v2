@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Motion layer — "every scroll does something"
+   CSS-first: scroll-driven animations (animation-timeline) run on the
+   compositor, so phones get the full show without main-thread work. Browsers
+   without scroll timelines get a time-based fallback or simply the static
+   page. Everything here switches off for prefers-reduced-motion.
+   ========================================================================== */
+
+/* ---------- scroll progress: a gold thread across the top of every page ---------- */
+.progress {
+  position: fixed; inset: 0 0 auto; z-index: 120; height: 3px; pointer-events: none;
+  background: linear-gradient(90deg, var(--sindoor-500), var(--marigold), var(--brass-300));
+  transform-origin: 0 50%; transform: scaleX(0);
+  box-shadow: 0 0 12px rgba(232, 163, 61, 0.55);
+}
+
+/* ---------- ritual bands: huge words that slide with your scroll ---------- */
+.band { position: relative; overflow: hidden; background: radial-gradient(70% 120% at 50% 0%, #c42446, transparent 70%), var(--sindoor-600); color: var(--ivory-50); padding-block: clamp(1.4rem, 3.4vw, 2.75rem); isolation: isolate; }
+.band::after { content: ''; position: absolute; inset: 0; z-index: -1; background-image: var(--grain); background-size: 180px; opacity: 0.08; mix-blend-mode: screen; }
+.band--night { background: radial-gradient(60% 120% at 50% 100%, rgba(163, 22, 52, 0.35), transparent 70%), var(--kohl-950); }
+.band__row { display: flex; width: max-content; font-family: var(--font-display); font-size: clamp(3.4rem, 12vw, 9.5rem); line-height: 1.08; letter-spacing: -0.02em; white-space: nowrap; will-change: transform; }
+.band__row + .band__row { margin-top: -0.05em; }
+.band__row span { display: inline-flex; align-items: center; }
+.band__row span::after { content: '✦'; font-size: 0.32em; margin-inline: 0.55em; color: var(--brass-300); font-style: normal; -webkit-text-stroke: 0; }
+.band__row--b { font-style: italic; color: transparent; -webkit-text-stroke: 1.2px rgba(250, 244, 232, 0.8); }
+.band--night .band__row--a { color: var(--brass-300); }
+.band__row .native { font-family: var(--font-indic); font-style: normal; font-size: 0.82em; }
+
+/* ---------- page curtain between routes (client navigations only, see template.tsx) ---------- */
+.curtain {
+  position: fixed; inset: 0; z-index: 180; pointer-events: none; display: grid; place-items: center;
+  background: radial-gradient(60% 45% at 50% 55%, #c42446, transparent 75%), var(--sindoor-700);
+  animation: curtain-lift 1s var(--ease-door) 0.28s both;
+}
+.curtain::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--brass-300), transparent); }
+.curtain__mark { width: 96px; height: 64px; background: url('/brand/shaadilink-mark.svg') center / contain no-repeat; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35)); animation: curtain-mark 0.9s var(--ease-out) both; }
+@keyframes curtain-lift {
+  from { clip-path: inset(0 0 0 0 round 0 0 0 0); }
+  to { clip-path: inset(0 0 100% 0 round 0 0 50% 50%); }
+}
+@keyframes curtain-mark { 0% { opacity: 0; transform: scale(0.6) rotate(-12deg); } 45% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px) scale(1.15); } }
+
+/* ---------- tap bloom: petals burst where you touch (spawned by the inline script) ---------- */
+.tapfx { position: fixed; inset: 0; z-index: 400; pointer-events: none; overflow: hidden; contain: strict; }
+.tapfx i {
+  position: absolute; width: 8px; height: 12px; margin: -6px 0 0 -4px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  animation: tapfx 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; will-change: transform, opacity;
+}
+.tapfx b { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 1.5px solid var(--brass-300); animation: tapring 0.6s var(--ease-out) forwards; }
+@keyframes tapfx {
+  0% { transform: translate(0, 0) rotate(0deg) scale(0.3); opacity: 1; }
+  65% { opacity: 1; }
+  100% { transform: translate(var(--x), calc(var(--y) + 34px)) rotate(var(--r)) scale(1); opacity: 0; }
+}
+@keyframes tapring { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(6); opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* primary buttons: a lamp-light glint sweeps across every few seconds */
+  .btn:not(.btn--ghost)::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(110deg, transparent 35%, rgba(255, 236, 200, 0.42) 50%, transparent 65%);
+    transform: translateX(-115%); animation: glint 5.2s var(--ease-in-out) 1.6s infinite;
+  }
+  @keyframes glint { 0% { transform: translateX(-115%); } 26%, 100% { transform: translateX(115%); } }
+
+  /* split headings: words swing up out of the mask */
+  .split .w > span { transform: translateY(110%) rotate(7deg); transform-origin: 0% 100%; }
+
+  /* bands without scroll timelines: a slow time-based drift */
+  @supports not (animation-timeline: view()) {
+    .band__row--a { animation: band-l 34s linear infinite alternate; }
+    .band__row--b { animation: band-r 34s linear infinite alternate; }
+  }
+}
+@keyframes band-l { from { transform: translateX(0); } to { transform: translateX(-38%); } }
+@keyframes band-r { from { transform: translateX(-38%); } to { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) { .curtain, .tapfx, .progress { display: none; } }
+
+/* lists whose rows slide in from the right clip horizontally, so a row mid-flight never widens
+   the page (content moved past the right edge counts as scrollable overflow; past the left doesn't) */
+.findex, .tindex, .occ__list, .journal__list, .explore__articles { overflow-x: clip; overflow-clip-margin: calc(var(--gutter) * 0.5); }
+
+/* ---------- scroll-driven choreography ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .progress { animation: progress linear both; animation-timeline: scroll(root); }
+
+    .band__row--a { animation: band-l linear both; animation-timeline: view(); animation-range: cover; }
+    .band__row--b { animation: band-r linear both; animation-timeline: view(); animation-range: cover; }
+
+    /* design cards tilt up into place, alternating sides like cards dealt onto a table */
+    .dgrid > .dcard, .collection__grid .dcard { animation: sd-card linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+    .dgrid > .dcard:nth-child(2n), .collection__col--1 .dcard { animation-name: sd-card-r; }
+
+    /* lists slide in from alternating sides */
+    .findex__row, .occ__list > li:nth-child(odd), .journal__list > li:nth-child(odd), .explore__articles > li { animation: sd-left linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+    .tindex > li, .occ__list > li:nth-child(even), .journal__list > li:nth-child(even) { animation: sd-right linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+
+    /* price plans flip up like cards being turned */
+    .pband__plan, .plans > li, .coupon { animation: sd-flip linear both; animation-timeline: view(); animation-range: entry 0% entry 85%; }
+    .faq__item, .prose > h2, .prose ul.copy-list > li, .wording__list > div, .know__list li, .pdp__facts > div { animation: sd-up linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+
+    /* painted art drifts inside its frame as you pass */
+    .collection__feature-art img, .intro__art img, .pdp__frame img { animation: sd-parallax linear both; animation-timeline: view(); animation-range: cover; }
+
+    /* big numbers and native scripts swing in */
+    .rites__num { animation: sd-pop linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
+    .features__names { animation: sd-zoom linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+
+    /* the closing arch rises, the footer logo swings in */
+    .finale__arch { transform-origin: 50% 100%; animation: sd-arch linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+    .site-footer__word .logo { animation: sd-logo linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes progress { to { transform: scaleX(1); } }
+@keyframes sd-card { from { opacity: 0; transform: translateY(90px) rotate(-6deg) scale(0.86); } to { opacity: 1; transform: none; } }
+@keyframes sd-card-r { from { opacity: 0; transform: translateY(120px) rotate(6deg) scale(0.86); } to { opacity: 1; transform: none; } }
+@keyframes sd-left { from { opacity: 0; transform: translateX(-22%) skewX(6deg); } to { opacity: 1; transform: none; } }
+@keyframes sd-right { from { opacity: 0; transform: translateX(22%) skewX(-6deg); } to { opacity: 1; transform: none; } }
+@keyframes sd-flip { from { opacity: 0; transform: perspective(900px) rotateX(-40deg) translateY(70px) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes sd-up { from { opacity: 0; transform: translateY(46px); } to { opacity: 1; transform: none; } }
+@keyframes sd-parallax { from { transform: translateY(-6%) scale(1.15); } to { transform: translateY(6%) scale(1.15); } }
+@keyframes sd-pop { from { opacity: 0; transform: scale(0.4) rotate(-14deg); } to { opacity: 1; transform: none; } }
+@keyframes sd-zoom { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes sd-arch { from { transform: translateX(-50%) scaleY(0.2); opacity: 0; } to { transform: translateX(-50%) scaleY(1); opacity: 1; } }
+@keyframes sd-logo { from { opacity: 0; transform: perspective(900px) rotateY(-55deg) scale(0.7); } to { opacity: 1; transform: none; } }

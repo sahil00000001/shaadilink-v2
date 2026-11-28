@@ -55,6 +55,22 @@ function Garland() {
   );
 }
 
+/* -------------------------------------------------------------------- bands */
+/** Two rows of huge words sliding in opposite directions as you scroll (motion.css). Decorative. */
+export function Band({ a, b, night }: { a: string[]; b: string[]; night?: boolean }) {
+  const row = (words: string[], cls: string) => (
+    <div className={`band__row ${cls}`}>
+      {[0, 1, 2].flatMap((k) => words.map((w, i) => <span key={`${k}-${i}`} className={/[^\u0000-ɏ]/.test(w) ? 'native' : undefined}>{w}</span>))}
+    </div>
+  );
+  return (
+    <div className={`band${night ? ' band--night' : ''}`} aria-hidden="true">
+      {row(a, 'band__row--a')}
+      {row(b, 'band__row--b')}
+    </div>
+  );
+}
+
 /* ----------------------------------------------------------------- openings */
 const OPENING_NAMES: Record<string, string> = {
   'deco-gates': 'Deco gates',

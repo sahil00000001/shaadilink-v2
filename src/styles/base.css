@@ -91,6 +91,9 @@ em, .em { font-style: italic; }
 }
 .night.grain::after, .grain.night::after { mix-blend-mode: screen; opacity: 0.05; }
 
+/* icons default to the text size wherever they appear (components may size them up) */
+.arrow { width: 1em; height: 1em; flex: none; }
+
 /* ---------- buttons ---------- */
 .btn {
   --btn-bg: var(--accent-fill);
@@ -145,7 +148,7 @@ em, .em { font-style: italic; }
 
 .tier {
   display: inline-flex; align-items: center; gap: 0.35rem;
-  font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
 }
 .tier::before { content: ''; width: 0.45rem; height: 0.45rem; transform: rotate(45deg); background: currentColor; }
 .tier--free { color: var(--mehendi-500); }
@@ -194,5 +197,5 @@ html:not(.js) .split .w > span, html:not(.js) .rise, html:not(.js) .draw-line { 
 }
 
 /* page enter (template.tsx) — new page rises out of the dark, quickly */
-.page-enter { animation: page-in 0.7s var(--ease-out) both; }
-@keyframes page-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-in 0.9s var(--ease-out) 0.32s both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }

@@ -3,6 +3,22 @@ import { Logo, External } from './Brand';
 import { SITE, app } from '@/lib/site';
 import { OCCASION_GROUPS, occasionName, KIND_META } from '@/lib/taxonomy';
 
+/**
+ * Link groups are <details> rendered open: on desktop (and without JS) every
+ * column is simply visible; on phones the inline script in the layout folds
+ * them into an accordion so the footer is one screen, not four.
+ */
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="fcol" open>
+      <summary className="label fcol__title">{title}<i className="fcol__icon" aria-hidden="true" /></summary>
+      <nav aria-label={title}>
+        <ul>{children}</ul>
+      </nav>
+    </details>
+  );
+}
+
 export default function Footer() {
   const year = 2026;
   return (
@@ -19,52 +35,37 @@ export default function Footer() {
         </div>
 
         <div className="site-footer__cols">
-          <nav aria-label="Explore">
-            <p className="label">Explore</p>
-            <ul>
-              <li><Link href="/designs/">All designs</Link></li>
-              <li><Link href="/sample/chaand-kalayein/">Open a live invitation</Link></li>
-              <li><Link href="/pricing/">Pricing</Link></li>
-              <li><Link href="/offers/">Offers</Link></li>
-              <li><Link href="/blog/">Journal</Link></li>
-              <li><Link href="/#faq">Questions</Link></li>
-            </ul>
-          </nav>
-          <nav aria-label="Wedding">
-            <p className="label">Wedding</p>
-            <ul>
-              {OCCASION_GROUPS[0].slugs.map((s) => (
-                <li key={s}><Link href={`/invitations/${s}/`}>{occasionName(s)}</Link></li>
-              ))}
-            </ul>
-          </nav>
-          <nav aria-label="Traditions">
-            <p className="label">Traditions</p>
-            <ul>
-              {Object.entries(KIND_META).map(([slug, k]) => (
-                <li key={slug}><Link href={`/invitations/wedding/${slug}/`}>{k.name}</Link></li>
-              ))}
-            </ul>
-          </nav>
-          <nav aria-label="More celebrations">
-            <p className="label">More celebrations</p>
-            <ul>
-              {[...OCCASION_GROUPS[1].slugs.slice(0, 5), ...OCCASION_GROUPS[2].slugs.slice(0, 3)].map((s) => (
-                <li key={s}><Link href={`/invitations/${s}/`}>{occasionName(s)}</Link></li>
-              ))}
-              <li><Link href="/invitations/">All occasions</Link></li>
-            </ul>
-          </nav>
-          <div>
-            <p className="label">Help</p>
-            <ul>
-              <li><Link href="/contact/">Contact</Link></li>
-              <li><a href={app.concierge}>We’ll make it for you</a></li>
-              <li><a href={SITE.social.whatsapp} rel="noopener" target="_blank">WhatsApp channel <External /></a></li>
-              <li><a href={SITE.social.instagram} rel="noopener" target="_blank">Instagram <External /></a></li>
-              <li><a href={SITE.social.youtube} rel="noopener" target="_blank">YouTube <External /></a></li>
-            </ul>
-          </div>
+          <Group title="Explore">
+            <li><Link href="/designs/">All designs</Link></li>
+            <li><Link href="/sample/chaand-kalayein/">Open a live invitation</Link></li>
+            <li><Link href="/pricing/">Pricing</Link></li>
+            <li><Link href="/offers/">Offers</Link></li>
+            <li><Link href="/blog/">Journal</Link></li>
+            <li><Link href="/#faq">Questions</Link></li>
+          </Group>
+          <Group title="Wedding">
+            {OCCASION_GROUPS[0].slugs.map((s) => (
+              <li key={s}><Link href={`/invitations/${s}/`}>{occasionName(s)}</Link></li>
+            ))}
+          </Group>
+          <Group title="Traditions">
+            {Object.entries(KIND_META).map(([slug, k]) => (
+              <li key={slug}><Link href={`/invitations/wedding/${slug}/`}>{k.name}</Link></li>
+            ))}
+          </Group>
+          <Group title="More celebrations">
+            {[...OCCASION_GROUPS[1].slugs.slice(0, 5), ...OCCASION_GROUPS[2].slugs.slice(0, 3)].map((s) => (
+              <li key={s}><Link href={`/invitations/${s}/`}>{occasionName(s)}</Link></li>
+            ))}
+            <li><Link href="/invitations/">All occasions</Link></li>
+          </Group>
+          <Group title="Help">
+            <li><Link href="/contact/">Contact</Link></li>
+            <li><a href={app.concierge}>We’ll make it for you</a></li>
+            <li><a href={SITE.social.whatsapp} rel="noopener" target="_blank"><span>WhatsApp channel</span> <External /></a></li>
+            <li><a href={SITE.social.instagram} rel="noopener" target="_blank"><span>Instagram</span> <External /></a></li>
+            <li><a href={SITE.social.youtube} rel="noopener" target="_blank"><span>YouTube</span> <External /></a></li>
+          </Group>
         </div>
 
         <div className="site-footer__word" aria-hidden="true">

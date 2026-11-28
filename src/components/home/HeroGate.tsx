@@ -156,11 +156,11 @@ export default function HeroGate({ designCount }: { designCount: number }) {
         <div className="hero__bg" aria-hidden="true" />
         <div ref={stageRef} className="hero__stage">
           <picture className="hero__poster">
-            <source type="image/avif" srcSet={p.avif} sizes="(max-width: 820px) 60vw, 30vw" />
+            <source type="image/avif" srcSet={p.avif} sizes="(max-width: 600px) 100vw, (max-width: 820px) 60vw, 30vw" />
             <img
               src={p.src}
               srcSet={p.webp}
-              sizes="(max-width: 820px) 60vw, 30vw"
+              sizes="(max-width: 600px) 100vw, (max-width: 820px) 60vw, 30vw"
               width={941}
               height={1672}
               alt="A carved terracotta arch with lit diyas, its curtain-doors painted with a moonlit lotus lake — one of the openings guests see when they tap an invitation."

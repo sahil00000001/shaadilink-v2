@@ -66,7 +66,7 @@ http.createServer((req, res) => {
   if (COMPRESS.has(ext)) {
     const enc = ae.includes('br') ? 'br' : ae.includes('gzip') ? 'gzip' : null;
     if (enc) {
-      const key = `${file}|${enc}`;
+      const key = `${file}|${enc}|${fs.statSync(file).mtimeMs}`; // a rebuild invalidates the cached body
       if (!cache.has(key)) {
         const buf = fs.readFileSync(file);
         cache.set(key, enc === 'br' ? zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }) : zlib.gzipSync(buf, { level: 9 }));
