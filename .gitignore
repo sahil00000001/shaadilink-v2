@@ -6,6 +6,6 @@ scripts/.media-manifest.json
 next-env.d.ts
 # QA screenshots and Lighthouse reports are generated (scripts/qa.mjs, scripts/lighthouse.mjs)
 reports/
-# local environment and Vercel CLI state
-.env*.local
+# local environment (vercel link writes a token to .env.local) and Vercel CLI state
+.env*
 .vercel

@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+reports
+scripts/.media-manifest.json
+*.tsbuildinfo
+.env*
+.vercel
