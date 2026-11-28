@@ -42,16 +42,23 @@
 }
 .dcard__art img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 1.2s var(--ease-out), filter var(--dur-3); }
 .dcard__art:hover img { transform: scale(1.045); }
-.dcard[data-reveal] .dcard__art { clip-path: inset(var(--reveal) 0 0 0); transition: --reveal 1.1s var(--ease-door); }
-.dcard[data-reveal].is-in .dcard__art { --reveal: 0%; }
-html:not(.js) .dcard .dcard__art { --reveal: 0%; }
+/* One-shot entrance, compositor-only: the card tilts up into place like a card dealt onto a table,
+   its painting rises inside the frame, then the badges land. (A scroll-linked version kept every card
+   on its own GPU layer for as long as it was on screen and stuttered on phones.) */
+html.js .dcard[data-reveal] { transition: transform 0.95s var(--ease-out), opacity 0.6s var(--ease-out); }
+html.js .dcard[data-reveal]:not(.is-in) { transform: translateY(64px) rotate(-3.5deg); opacity: 0; }
+html.js .dgrid > .dcard[data-reveal]:nth-child(2n), html.js .collection__col--1 .dcard[data-reveal] { transition-delay: 0.08s; }
+html.js .dgrid > .dcard[data-reveal]:nth-child(2n):not(.is-in), html.js .collection__col--1 .dcard[data-reveal]:not(.is-in) { transform: translateY(84px) rotate(3.5deg); }
+html.js .dcard[data-reveal]:not(.is-in) .dcard__art img { transform: translateY(38%) scale(1.12); }
+html.js .dcard[data-reveal] .dcard__flag, html.js .dcard[data-reveal] .dcard__format { transition: opacity 0.5s var(--ease-out) 0.55s, transform 0.5s var(--ease-out) 0.55s; }
+html.js .dcard[data-reveal]:not(.is-in) .dcard__flag, html.js .dcard[data-reveal]:not(.is-in) .dcard__format { opacity: 0; transform: translateY(-6px); }
 .dcard__format, .dcard__flag {
   position: absolute; z-index: 1; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2;
   padding: 0.35rem 0.55rem; background: rgba(11, 9, 7, 0.78); color: #f4ecdd; white-space: nowrap;
 }
 /* flag on top, format at the foot of the art: they can never collide, at any card width */
 .dcard__flag { top: 0.6rem; left: 0.6rem; background: var(--sindoor-600); box-shadow: 0 6px 16px -6px rgba(163, 22, 52, 0.6); }
-.dcard__format { bottom: 0.6rem; left: 0.6rem; max-width: calc(100% - 1.2rem); white-space: normal; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.dcard__format { bottom: 0.6rem; left: 0.6rem; max-width: calc(100% - 1.2rem); white-space: normal; background: rgba(11, 9, 7, 0.84); }
 .dcard__flag { max-width: calc(100% - 1.2rem); }
 .dcard__meta { display: grid; gap: 0.3rem; }
 .dcard__name { font-size: 1.45rem; line-height: 1.05; }

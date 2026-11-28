@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/IntentLink';
 import PageIntro from '@/components/PageIntro';
 import Art from '@/components/Art';
 import { designs, designsFor } from '@/lib/catalog';

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/IntentLink';
 import PageIntro from '@/components/PageIntro';
 import { Arrow } from '@/components/Brand';
 import { posts, formatDate } from '@/lib/blog';

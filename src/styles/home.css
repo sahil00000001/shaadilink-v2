@@ -131,6 +131,11 @@
 .garland__bloom { fill: var(--marigold); }
 /* phones: the swag is wider than the screen (as a real toran hangs past the frame) so its
    mango leaves and marigolds keep their shape instead of squashing to slivers */
+@media (max-width: 600px) {
+  /* the threshold slides up over the end of the gate push: its top edge is transparent, so the
+     painting's last frame melts into the garland — no dead screen between the hero and the story */
+  .manifesto { margin-top: -50svh; z-index: 5; padding-top: 14svh; background: linear-gradient(180deg, rgba(18, 16, 13, 0) 0, rgba(18, 16, 13, 0.88) 11svh, var(--kohl-900) 22svh); }
+}
 @media (max-width: 760px) {
   .manifesto { overflow: hidden; }
   .garland { width: 250%; margin-left: -75%; height: 96px; }

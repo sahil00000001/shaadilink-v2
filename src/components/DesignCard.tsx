@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/IntentLink';
 import Art from './Art';
 import ClassicCard from './ClassicCard';
 import { Arrow } from './Brand';

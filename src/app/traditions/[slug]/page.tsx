@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/IntentLink';
 import { notFound } from 'next/navigation';
 import PageIntro from '@/components/PageIntro';
 import DesignCard from '@/components/DesignCard';

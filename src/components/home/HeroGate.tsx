@@ -50,13 +50,16 @@ export default function HeroGate({ designCount }: { designCount: number }) {
     const host = hostRef.current;
     if (!host) return;
     let raf = 0;
+    // phones: stop the camera at the open doorway (the painting beyond stays sharp and fills the
+    // screen) instead of pushing through it, where it magnifies into a blur on a small screen
+    const depth = window.matchMedia('(max-width: 600px)').matches ? 0.6 : 1;
     const update = () => {
       raf = 0;
       const r = host.getBoundingClientRect();
       const span = Math.max(1, r.height - window.innerHeight);
       const p = Math.min(1, Math.max(0, -r.top / span));
       host.style.setProperty('--p', p.toFixed(4));
-      sceneRef.current?.setProgress(p);
+      sceneRef.current?.setProgress(p * depth);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     onScroll(); // first measure on the next frame — never a forced layout during hydration

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/IntentLink';
 import { Logo, External } from './Brand';
 import { SITE, app } from '@/lib/site';
 import { OCCASION_GROUPS, occasionName, KIND_META } from '@/lib/taxonomy';

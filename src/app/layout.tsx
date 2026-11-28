@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Cursor from '@/components/Cursor';
+import IntentPrefetch from '@/components/IntentPrefetch';
 import { SITE } from '@/lib/site';
 import '@/styles/fonts.css';
 import '@/styles/tokens.css';
@@ -47,8 +48,12 @@ if(!('IntersectionObserver' in window)){d.classList.remove('js');return;}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px',threshold:0.12});
 function scan(r){(r.querySelectorAll?r:document).querySelectorAll('[data-reveal]:not(.is-in)').forEach(function(el){io.observe(el);});}
 scan(document);
-var lio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.querySelectorAll('img[data-src]').forEach(function(i){i.src=i.getAttribute('data-src');i.removeAttribute('data-src');});lio.unobserve(e.target);}});},{rootMargin:'100% 0px'});
-document.querySelectorAll('[data-lazy]').forEach(function(el){lio.observe(el);});
+var lio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.querySelectorAll('img[data-src]').forEach(function(i){i.src=i.getAttribute('data-src');i.removeAttribute('data-src');});lio.unobserve(e.target);}});},{rootMargin:'150% 0px'});
+/* below-the-fold art waits for the first scroll/touch: nobody reaches it without one, and it must
+   never compete with the first paint (on phones it sits within a screen or two of the hero) */
+var LZ=['scroll','wheel','touchstart','pointerdown','keydown'];
+var lazyGo=function(){LZ.forEach(function(t){removeEventListener(t,lazyGo);});document.querySelectorAll('[data-lazy]').forEach(function(el){lio.observe(el);});};
+if(scrollY>40)lazyGo();else LZ.forEach(function(t){addEventListener(t,lazyGo,{passive:true});});
 new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.hasAttribute&&n.hasAttribute('data-reveal'))io.observe(n);scan(n);}});});}).observe(document.body,{childList:true,subtree:true});
 if(matchMedia('(max-width: 640px)').matches)document.querySelectorAll('.fcol[open]').forEach(function(d){d.removeAttribute('open');});
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -75,6 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Footer />
         <Cursor />
+        <IntentPrefetch />
         <script dangerouslySetInnerHTML={{ __html: REVEAL }} />
       </body>
     </html>

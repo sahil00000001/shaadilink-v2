@@ -165,10 +165,16 @@ em, .em { font-style: italic; }
    clipped shut by its own clip-path never reports as intersecting); its
    content rises into the opening. */
 .doorway { border-radius: var(--arch); overflow: hidden; isolation: isolate; }
-.doorway > * { clip-path: inset(var(--reveal) 0 0 0); transition: --reveal 1.25s var(--ease-door); }
-.doorway.is-in > *, .is-in .doorway > * { --reveal: 0%; }
-.doorway > img, .doorway > picture img { transform: scale(1.14); transition: transform 1.6s var(--ease-out); }
-.doorway.is-in > img, .doorway.is-in > picture img, .is-in .doorway > img, .is-in .doorway > picture img { transform: none; }
+/* Compositor-only: the content RISES into the opening (transform) rather than being uncovered by an
+   animated clip — a clip driven by a custom property recalculates style on the main thread every
+   frame, which stuttered on phones with a page full of doorways. */
+.doorway > * { transition: transform 1.25s var(--ease-door); }
+.doorway > img, .doorway > picture img { transition: transform 1.6s var(--ease-out); }
+html.js .doorway:not(.is-in) > * { transform: translateY(101%); }
+html.js .doorway:not(.is-in) > img { transform: translateY(101%) scale(1.14); }
+html.js .doorway:not(.is-in) > picture img { transform: scale(1.14); }
+html.js .doorway.is-in > *, html.js .is-in .doorway > * { transform: none; }
+html.js .doorway.is-in > img, html.js .is-in .doorway > img, html.js .doorway.is-in > picture img, html.js .is-in .doorway > picture img { transform: none; }
 
 /* split text: words rise out of a mask, staggered by --i */
 .split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
@@ -187,12 +193,11 @@ em, .em { font-style: italic; }
 .draw-line.is-in, .is-in .draw-line { transform: scaleX(1); }
 
 /* Without JS everything is simply visible */
-html:not(.js) .doorway > * { --reveal: 0%; }
 html:not(.js) .split .w > span, html:not(.js) .rise, html:not(.js) .draw-line { transform: none; opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
-  .doorway > * { --reveal: 0% !important; }
+  .doorway > *, .doorway > img, .doorway > picture img { transform: none !important; }
   .split .w > span, .rise, .draw-line { transform: none !important; opacity: 1 !important; }
 }
 

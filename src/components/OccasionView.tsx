@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/IntentLink';
 import PageIntro from './PageIntro';
 import DesignCard from './DesignCard';
 import Faq from './Faq';
