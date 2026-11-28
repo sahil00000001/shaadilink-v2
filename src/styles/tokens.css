@@ -1,0 +1,122 @@
+/* ==========================================================================
+   TORAN — design tokens
+   Palette from the ShaadiLink logo: crimson #A31634, gold #BB9A5B, cream
+   #FAF4E8 — set on candle-lit kohl and ivory paper. Crimson is the one voice
+   that calls to action; gold is light, never decoration for its own sake.
+   (The --sindoor-* tokens hold the crimson family.)
+   ========================================================================== */
+
+@property --reveal { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+
+:root {
+  /* ---- raw palette ---------------------------------------------------- */
+  --kohl-950: #0b0907;
+  --kohl-900: #12100d;
+  --kohl-800: #1b1713;
+  --kohl-700: #29231d;
+  --kohl-600: #3a322a;
+  --ivory-50: #faf4e8;
+  --ivory-100: #f4ecdd;
+  --ivory-200: #eadfcb;
+  --ivory-300: #d9cbb1;
+  --champagne: #e6d3ae;
+  --brass-300: #e2c688;
+  --brass-500: #bb9a5b;
+  --brass-700: #7a5c2b; /* 5.3:1 on ivory-100 — gold text that passes AA at label sizes */
+  --sindoor-400: #e0566c;
+  --sindoor-500: #b81e3c;
+  --sindoor-600: #a31634;
+  --sindoor-700: #8a1029;
+  --mehendi-300: #a3ad78;
+  --mehendi-500: #6b7445;
+  --mehendi-700: #4a5130;
+  --rose-dust: #c89a8b;
+  --marigold: #e8a33d;
+
+  /* ---- semantic: light (ivory paper) is the default surface ------------ */
+  --bg: var(--ivory-100);
+  --bg-raised: var(--ivory-50);
+  --bg-sunken: var(--ivory-200);
+  --text: #1c1712;
+  --text-muted: #5e5347;
+  --text-faint: #7d7062;
+  --line: rgba(28, 23, 18, 0.14);
+  --line-strong: rgba(28, 23, 18, 0.32);
+  --accent: var(--sindoor-700);          /* accent text on light */
+  --accent-fill: var(--sindoor-600);     /* buttons */
+  --accent-fill-hover: var(--sindoor-700);
+  --on-accent: var(--ivory-50);
+  --gold: var(--brass-700);              /* gold text on light */
+  --gold-line: rgba(138, 106, 53, 0.45);
+  --focus: var(--sindoor-600);
+  --success: var(--mehendi-500);
+
+  /* ---- type ------------------------------------------------------------ */
+  --font-display: var(--font-instrument), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-indic: 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', var(--font-display);
+
+  --fs-hero: clamp(3.1rem, 8.6vw, 10rem);
+  --fs-display: clamp(2.6rem, 6.2vw, 6.75rem);
+  --fs-h1: clamp(2.4rem, 5vw, 4.9rem);
+  --fs-h2: clamp(2rem, 3.7vw, 3.5rem);
+  --fs-h3: clamp(1.4rem, 2vw, 1.8rem);
+  --fs-lead: clamp(1.08rem, 1.35vw, 1.3rem);
+  --fs-body: 1.0625rem;
+  --fs-small: 0.9375rem;
+  --fs-label: 0.75rem;
+  --lh-tight: 0.96;
+  --lh-snug: 1.12;
+  --lh-body: 1.62;
+  --tracking-label: 0.16em;
+
+  /* ---- space & layout ---------------------------------------------------- */
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --section-y: clamp(5rem, 11vw, 10.5rem);
+  --max: 1440px;
+  --max-text: 68ch;
+  --header-h: 4.5rem;
+
+  /* ---- shape: the doorway arch is the brand's only curve ----------------- */
+  --arch: 999px 999px 0 0;
+  --radius-s: 2px;
+  --radius-m: 4px;
+
+  /* ---- depth ------------------------------------------------------------- */
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 28px 50px -32px rgba(11, 9, 7, 0.55);
+  --shadow-float: 0 40px 80px -40px rgba(11, 9, 7, 0.75), 0 12px 24px -16px rgba(11, 9, 7, 0.4);
+  --foil: linear-gradient(115deg, #7a5c2c 0%, #e2c688 38%, #b38a4a 55%, #f1dfb0 72%, #8a6a35 100%);
+  --horizon: radial-gradient(70% 46% at 50% 108%, rgba(163, 22, 52, 0.34), rgba(194, 155, 87, 0.08) 48%, transparent 72%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* ---- motion ------------------------------------------------------------ */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-door: cubic-bezier(0.7, 0, 0.2, 1);
+  --dur-1: 180ms;
+  --dur-2: 320ms;
+  --dur-3: 640ms;
+  --dur-4: 1100ms;
+
+  color-scheme: light;
+}
+
+/* Dark "night" surfaces — applied per section with .night (not a site theme):
+   the page alternates candle-lit night and ivory paper as a storytelling rhythm. */
+.night {
+  --bg: var(--kohl-900);
+  --bg-raised: var(--kohl-800);
+  --bg-sunken: var(--kohl-950);
+  --text: #ede4d3;
+  --text-muted: #b3a794;
+  --text-faint: #8d8170;
+  --line: rgba(237, 228, 211, 0.12);
+  --line-strong: rgba(237, 228, 211, 0.3);
+  --accent: var(--sindoor-400);
+  --gold: var(--brass-300);
+  --gold-line: rgba(226, 198, 136, 0.35);
+  --focus: var(--brass-300);
+  color-scheme: dark;
+  background-color: var(--bg);
+  color: var(--text);
+}

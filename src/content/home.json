@@ -1,0 +1,44 @@
+{
+ "faq": [
+  {
+   "q": "Do my guests need to install an app?",
+   "a": "No. Guests tap the link in WhatsApp and the invitation opens in their browser, on any phone."
+  },
+  {
+   "q": "Will it work on older or slower phones?",
+   "a": "Yes. ShaadiLink checks each phone and shows a lighter version when needed, so every guest can open the invite and reply."
+  },
+  {
+   "q": "Can I make the invite in Hindi, Tamil or another language?",
+   "a": "Yes. The site speaks English, Hindi, Marathi, Gujarati, Bengali and Tamil, and your card can be written in any Indian language, even two side by side so every elder can read it."
+  },
+  {
+   "q": "Can the card follow our family's traditions?",
+   "a": "Yes. Pick your tradition, such as Marathi, Gujarati, Bengali or Tamil, and the card sets the sacred symbol, the invocation, local ceremony names and family wording like Darshanabhilashi, all still editable."
+  },
+  {
+   "q": "Can I change details after sending it?",
+   "a": "Yes. Edit the venue, time or any function and the same link shows the update. Guests never get a stale card."
+  },
+  {
+   "q": "How do RSVPs work?",
+   "a": "Each guest picks attending or not for every function, adds how many are coming and a meal choice, and can leave you a message. You see it all in one guest list, and can send reminders to anyone who hasn't replied."
+  },
+  {
+   "q": "When can I start?",
+   "a": "Today. Make your invite in the editor, sign in, publish it and share the link on WhatsApp."
+  }
+ ],
+ "counts": {
+  "wedding": 349,
+  "engagement": 318,
+  "birthday": 50,
+  "baby-shower": 27,
+  "anniversary": 32
+ },
+ "social": [
+  "https://www.instagram.com/shubhinvitations.in/",
+  "https://whatsapp.com/channel/0029VbDJL893rZZZPyZ2q80o",
+  "https://www.youtube.com/channel/UCGcpksufbY45cL9ujZkpyBw"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/:path*/__next.:a.:b.:c.__PAGE__.txt", "destination": "/:path*/__next.:a/:b/:c/__PAGE__.txt" },
+    { "source": "/:path*/__next.:a.:b.__PAGE__.txt", "destination": "/:path*/__next.:a/:b/__PAGE__.txt" },
+    { "source": "/:path*/__next.:a.__PAGE__.txt", "destination": "/:path*/__next.:a/__PAGE__.txt" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/_next/static/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/(media|fonts)/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

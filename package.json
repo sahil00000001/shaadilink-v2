@@ -1,0 +1,40 @@
+{
+  "name": "shaadilink-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "ShaadiLink — v2 brand and product experience. Brand and creative direction: Sahil Vashisht.",
+  "author": "Sahil Vashisht <vashishtsahil99@gmail.com>",
+  "scripts": {
+    "content": "node scripts/extract-content.mjs",
+    "media": "node scripts/build-media.mjs",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "typecheck": "tsc --noEmit",
+    "serve": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "lighthouse": "^13.6.0",
+    "node-html-parser": "^9.0.7",
+    "puppeteer-core": "^25.19.0",
+    "sharp": "^0.35.5",
+    "typescript": "^5.9.3"
+  },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 128",
+    "safari >= 16.4",
+    "ios_saf >= 16.4"
+  ]
+}

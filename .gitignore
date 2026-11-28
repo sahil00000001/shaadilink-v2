@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+scripts/.media-manifest.json
+*.tsbuildinfo
+next-env.d.ts
+# QA screenshots and Lighthouse reports are generated (scripts/qa.mjs, scripts/lighthouse.mjs)
+reports/
+# local environment and Vercel CLI state
+.env*.local
+.vercel
