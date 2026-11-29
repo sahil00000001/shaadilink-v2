@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/IntentLink';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Arrow, Wordmark } from './Brand';
@@ -68,14 +68,21 @@ export default function Header() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { setOpen(false); triggerRef.current?.focus(); }
       if (e.key === 'Tab' && menuRef.current) {
-        const f = [...menuRef.current.querySelectorAll<HTMLElement>('a, button')];
+        // the cycle includes the Close button, which lives in the header bar outside the panel
+        const f = [triggerRef.current, ...menuRef.current.querySelectorAll<HTMLElement>('a, button')].filter(Boolean) as HTMLElement[];
         const i = f.indexOf(document.activeElement as HTMLElement);
         if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
-        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+        else if (!e.shiftKey && (i === f.length - 1 || i === -1)) { e.preventDefault(); f[0].focus(); }
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => { document.documentElement.style.overflow = prev; window.removeEventListener('keydown', onKey); };
+    return () => {
+      document.documentElement.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+      // closing by choosing a link (or the route changing) would otherwise drop focus on <body>
+      const a = document.activeElement;
+      if (!a || a === document.body || menuRef.current?.contains(a)) triggerRef.current?.focus({ preventScroll: true });
+    };
   }, [open]);
 
   // the guest view of an invitation carries its own minimal bar

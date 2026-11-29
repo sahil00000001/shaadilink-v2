@@ -1,14 +1,23 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/IntentLink';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Arrow, Mark } from '../Brand';
 import { app } from '@/lib/site';
 
 export type InviteEvent = { name: string; date: string; time: string; iso: string; end: string; venue: string; city: string };
 export type InviteCopy = {
-  kind: 'wedding' | 'birthday' | 'celebration';
+  kind: 'wedding' | 'birthday' | 'celebration' | 'remembrance';
   invocation?: string;
+  invocationLang?: string;
+  /** line above the names (default "With joy, we invite you to celebrate") */
+  kicker?: string;
+  /** the events heading, plain + emphasised part */
+  eventsTitle?: [string, string];
+  closing?: string;
+  /** a remembrance has no countdown and no "joyfully" */
+  countdown?: boolean;
+  rsvp?: { yes: string; no: string };
   hosts: string;
   names: [string, string?];
   line: string;
@@ -24,6 +33,8 @@ type Props = {
 
 const PETALS = Array.from({ length: 22 }, (_, i) => i);
 
+/** iCalendar TEXT escaping (RFC 5545 §3.3.11): commas and semicolons would otherwise cut fields short. */
+const icsText = (v: string) => v.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 function ics(e: InviteEvent, title: string) {
   const stamp = (s: string) => s.replace(/[-:]/g, '').replace(/\.\d+/, '');
   const body = [
@@ -31,7 +42,7 @@ function ics(e: InviteEvent, title: string) {
     `UID:${stamp(e.iso)}-${e.name.toLowerCase().replace(/\W/g, '')}@shaadilink`,
     `DTSTAMP:${stamp(new Date(Date.UTC(2026, 10, 1)).toISOString())}`,
     `DTSTART:${stamp(e.iso)}`, `DTEND:${stamp(e.end)}`,
-    `SUMMARY:${title} · ${e.name}`, `LOCATION:${e.venue}\\, ${e.city}`, 'END:VEVENT', 'END:VCALENDAR',
+    `SUMMARY:${icsText(`${title} · ${e.name}`)}`, `LOCATION:${icsText(`${e.venue}, ${e.city}`)}`, 'END:VEVENT', 'END:VCALENDAR',
   ].join('\r\n');
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(body)}`;
 }
@@ -53,6 +64,11 @@ export default function Invitation({ design, occasion, copy }: Props) {
   const [rsvp, setRsvp] = useState<'idle' | 'sent'>('idle');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const detailsRef = useRef<HTMLDivElement>(null);
+  const timer = useRef(0);
+  const sealRef = useRef<HTMLButtonElement>(null);
+  const thanksRef = useRef<HTMLDivElement>(null);
+  const focusThanks = useRef(false);
+  const focusSeal = useRef(false);
   const main = copy.events.find((e) => /wedding|vivah|birthday|celebration|nikah/i.test(e.name)) ?? copy.events[copy.events.length - 1];
   const cd = useCountdown(main.iso);
   const title = copy.names[1] ? `${copy.names[0]} & ${copy.names[1]}` : copy.names[0];
@@ -63,16 +79,24 @@ export default function Invitation({ design, occasion, copy }: Props) {
     try { if (localStorage.getItem(`shaadilink-rsvp-${design.slug}`)) setRsvp('sent'); } catch { /* storage blocked */ }
   }, [design.slug]);
 
+  // one cancellable timer, so "Skip opening" also works while the doors are mid-swing
   const open = (skip = false) => {
-    if (state !== 'closed') return;
+    if (state === 'open') return;
     const still = skip || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (still) { setState('open'); return; }
+    if (still) { window.clearTimeout(timer.current); setState('open'); return; }
+    if (state !== 'closed') return;
     setState('opening');
-    window.setTimeout(() => setState('open'), 2100);
+    timer.current = window.setTimeout(() => setState('open'), 2100);
   };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => {
     if (state === 'open') detailsRef.current?.focus({ preventScroll: true });
+    if (state === 'closed' && focusSeal.current) { focusSeal.current = false; sealRef.current?.focus({ preventScroll: true }); }
   }, [state]);
+  // after a reply the form unmounts: move focus to the confirmation instead of dropping it on <body>
+  useEffect(() => {
+    if (rsvp === 'sent' && focusThanks.current) { focusThanks.current = false; thanksRef.current?.focus(); }
+  }, [rsvp]);
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -81,7 +105,7 @@ export default function Invitation({ design, occasion, copy }: Props) {
     const name = String(fd.get('name') || '').trim();
     const phone = String(fd.get('phone') || '').trim();
     if (!name) errs.name = 'Please write your name so the family knows who replied.';
-    if (phone && !/^[+\d][\d\s-]{6,}$/.test(phone)) errs.phone = 'That number doesn’t look right — or leave it empty.';
+    if (phone && !/^\+?\d{7,15}$/.test(phone.replace(/[\s().-]/g, ''))) errs.phone = 'That number doesn’t look right — or leave it empty.';
     if (!fd.get('attending')) errs.attending = 'Let them know if you can come.';
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -90,6 +114,7 @@ export default function Invitation({ design, occasion, copy }: Props) {
       return;
     }
     try { localStorage.setItem(`shaadilink-rsvp-${design.slug}`, JSON.stringify({ name, attending: fd.get('attending'), at: Date.now() })); } catch { /* ignore */ }
+    focusThanks.current = true;
     setRsvp('sent');
   };
 
@@ -112,7 +137,7 @@ export default function Invitation({ design, occasion, copy }: Props) {
           <div className="invite__half invite__half--l" style={art ? { backgroundImage: `url(${art})` } : undefined} />
           <div className="invite__half invite__half--r" style={art ? { backgroundImage: `url(${art})` } : undefined} />
           <div className="invite__glow" aria-hidden="true" />
-          <button type="button" className="invite__seal" onClick={() => open()} aria-label={`Open the invitation from ${title}`}>
+          <button ref={sealRef} type="button" className="invite__seal" onClick={() => open()} aria-label={`Open the invitation from ${title}`}>
             <Mark size={46} />
             <span>Open</span>
           </button>
@@ -133,8 +158,8 @@ export default function Invitation({ design, occasion, copy }: Props) {
             {art ? <img src={art} alt={design.alt} width={480} height={640} /> : <div className="invite__classic" />}
           </div>
           <div className="invite__words">
-            {copy.invocation ? <p className="invite__invocation native" lang="hi">{copy.invocation}</p> : null}
-            <p className="label">With joy, we invite you to celebrate</p>
+            {copy.invocation ? <p className="invite__invocation native" lang={copy.invocationLang ?? 'hi'} dir={copy.invocationLang === 'ar' || copy.invocationLang === 'ur' ? 'rtl' : undefined}>{copy.invocation}</p> : null}
+            <p className="label">{copy.kicker ?? 'With joy, we invite you to celebrate'}</p>
             <h1 className="invite__names">
               {copy.names[0]}
               {copy.names[1] ? <><em>&amp;</em>{copy.names[1]}</> : null}
@@ -144,17 +169,17 @@ export default function Invitation({ design, occasion, copy }: Props) {
           </div>
         </section>
 
-        <section className="invite__count" aria-label="Countdown">
+        {copy.countdown === false ? null : <section className="invite__count" aria-label="Countdown">
           <p className="label">Counting down to the {main.name.toLowerCase()}</p>
           <ol className="num">
             {(['d', 'h', 'm', 's'] as const).map((k) => (
               <li key={k}><b>{cd ? String(cd[k]).padStart(2, '0') : '––'}</b><span>{{ d: 'days', h: 'hours', m: 'minutes', s: 'seconds' }[k]}</span></li>
             ))}
           </ol>
-        </section>
+        </section>}
 
         <section className="invite__events" aria-labelledby="events-title">
-          <h2 id="events-title" className="h2">From morning <em>to night</em></h2>
+          <h2 id="events-title" className="h2">{(copy.eventsTitle ?? ['From morning', 'to night'])[0]} <em>{(copy.eventsTitle ?? ['From morning', 'to night'])[1]}</em></h2>
           <ol>
             {copy.events.map((ev) => (
               <li key={ev.name} className="invite__event">
@@ -182,7 +207,7 @@ export default function Invitation({ design, occasion, copy }: Props) {
         <section className="invite__rsvp" aria-labelledby="rsvp-title">
           <h2 id="rsvp-title" className="h2">Will you <em>join us?</em></h2>
           {rsvp === 'sent' ? (
-            <div className="invite__thanks" role="status">
+            <div className="invite__thanks" role="status" ref={thanksRef} tabIndex={-1}>
               <Mark size={40} />
               <p className="h3">Thank you — the family has your reply.</p>
               <p className="muted">You can change it any time from this page.</p>
@@ -204,8 +229,8 @@ export default function Invitation({ design, occasion, copy }: Props) {
               <fieldset className="field" aria-describedby={errors.attending ? 'att-err' : undefined}>
                 <legend>Will you be there?</legend>
                 <div className="choice">
-                  <label><input type="radio" name="attending" value="yes" /> Joyfully accept</label>
-                  <label><input type="radio" name="attending" value="no" /> Regretfully decline</label>
+                  <label><input type="radio" name="attending" value="yes" aria-invalid={!!errors.attending || undefined} aria-describedby={errors.attending ? 'att-err' : undefined} /> {copy.rsvp?.yes ?? 'Joyfully accept'}</label>
+                  <label><input type="radio" name="attending" value="no" aria-invalid={!!errors.attending || undefined} aria-describedby={errors.attending ? 'att-err' : undefined} /> {copy.rsvp?.no ?? 'Regretfully decline'}</label>
                 </div>
                 {errors.attending ? <p className="error" id="att-err">{errors.attending}</p> : null}
               </fieldset>
@@ -227,8 +252,8 @@ export default function Invitation({ design, occasion, copy }: Props) {
         </section>
 
         <footer className="invite__end">
-          <p className="h3">Your presence is the greatest gift.</p>
-          <button type="button" className="link" onClick={() => { setState('closed'); window.scrollTo({ top: 0 }); }}>Watch the opening again</button>
+          <p className="h3">{copy.closing ?? 'Your presence is the greatest gift.'}</p>
+          <button type="button" className="link" onClick={() => { focusSeal.current = true; setState('closed'); window.scrollTo({ top: 0 }); }}>Watch the opening again</button>
           <div className="invite__made">
             <Mark size={22} />
             <span>Made with ShaadiLink</span>

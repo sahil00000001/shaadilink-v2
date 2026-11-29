@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { withOg } from '@/lib/meta';
 import { notFound } from 'next/navigation';
 import OccasionView from '@/components/OccasionView';
 import { pick, weddingKinds, designsFor } from '@/lib/catalog';
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { kind } = await params;
   const k = weddingKinds.find((x) => x.slug === kind);
   if (!k) return {};
-  return { title: k.title, description: k.description, alternates: { canonical: `/invitations/wedding/${k.slug}/` } };
+  return withOg({ title: k.title, description: k.description, alternates: { canonical: `/invitations/wedding/${k.slug}/` } });
 }
 
 export default async function KindPage({ params }: Props) {
@@ -32,11 +33,13 @@ export default async function KindPage({ params }: Props) {
       eyebrow={meta ? `${meta.native === 'Modern' ? '' : `${meta.native} · `}${meta.name}` : 'Wedding'}
       title={`${h1.slice(0, -2).join(' ')} *${h1.slice(-2).join(' ')}*`}
       lead={k.intro}
-      crumbs={[{ name: 'Wedding', href: '/invitations/wedding/' }, { name: meta?.name ?? k.slug, href: `/invitations/wedding/${k.slug}/` }]}
+      crumbs={[{ name: 'Occasions', href: '/invitations/' }, { name: 'Wedding', href: '/invitations/wedding/' }, { name: meta?.name ?? k.slug, href: `/invitations/wedding/${k.slug}/` }]}
       designs={[...curated, ...rest]}
       faq={k.faq}
       showKinds
       activeKind={k.slug}
+      browseHref={`/designs/?occasion=wedding&kind=${k.slug}`}
+      tradition={meta?.tradition ? { href: `/traditions/${meta.tradition}/`, name: meta.name } : undefined}
     />
   );
 }

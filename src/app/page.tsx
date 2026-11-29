@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
+import { withOg } from '@/lib/meta';
 import HeroGate from '@/components/home/HeroGate';
 import HomeMotion from '@/components/home/HomeMotion';
+import Ambient3D from '@/components/home/Ambient3D';
+import V3D from '@/components/home/V3D';
 import { Manifesto, Openings, Band, Collection, Album, Features, Traditions, PricingBand, FinalCall } from '@/components/home/Sections';
 import Faq from '@/components/Faq';
 import { Split } from '@/components/Text';
@@ -8,14 +11,16 @@ import JsonLd from '@/components/JsonLd';
 import { designs, getDesign, home, traditions, pick } from '@/lib/catalog';
 import { KIND_META } from '@/lib/taxonomy';
 import { SITE, LANGUAGES } from '@/lib/site';
+import { preloadItalic } from '@/lib/fonts';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withOg({
   title: { absolute: `${SITE.name} · Painted wedding invitations, one link for every ritual` },
   description: SITE.description,
   alternates: { canonical: '/' },
-};
+});
 
 export default function HomePage() {
+  preloadItalic(); // the hero headline's emphasis
   const feature = getDesign('chaand-kalayein')!;
   const trending = designs.filter((d) => d.trending && d.slug !== feature.slug);
   const columns = [trending.slice(0, 2), trending.slice(2, 4), trending.slice(4, 6)];
@@ -47,12 +52,14 @@ export default function HomePage() {
           <div>
             <p className="label eyebrow">Questions</p>
             <Split id="faq-title" text="What couples *ask us*" className="h1" />
+            <V3D kind="bells" />
           </div>
           <Faq items={home.faq} />
         </div>
       </section>
       <FinalCall />
       <HomeMotion />
+      <Ambient3D />
       <JsonLd
         data={{
           '@context': 'https://schema.org',

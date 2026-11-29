@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import { withOg } from '@/lib/meta';
 import OccasionView from '@/components/OccasionView';
 import { occasions, designsFor } from '@/lib/catalog';
 
 const o = occasions.find((x) => x.slug === 'wedding')!;
 
-export const metadata: Metadata = { title: o.title, description: o.description, alternates: { canonical: '/invitations/wedding/' } };
+export const metadata: Metadata = withOg({ title: o.title, description: o.description, alternates: { canonical: '/invitations/wedding/' } });
 
 export default function WeddingPage() {
   return (

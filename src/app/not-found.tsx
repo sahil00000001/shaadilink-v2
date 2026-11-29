@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/IntentLink';
 import { Arrow } from '@/components/Brand';
 
 export const metadata = { title: 'This door is closed', robots: { index: false } };

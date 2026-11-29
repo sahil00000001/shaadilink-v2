@@ -21,6 +21,10 @@ const KEYWORDS: Record<string, string[]> = {
   housewarming: ['griha-pravesh'], diwali: ['diwali'], 'ganesh-chaturthi': ['ganesh'], navratri: ['navratri'], lohri: ['lohri'],
   puja: ['satyanarayan', 'puja'], retirement: ['retirement'], christmas: ['christmas'], party: ['new-year', 'party'],
   'shop-opening': ['shop-opening'], launch: ['shop-opening'],
+  // wedding traditions (kind pages)
+  muslim: ['muslim'], gujarati: ['gujarati'], 'north-indian': ['indian-wedding-functions', 'whom-to-give'], punjabi: ['indian-wedding-functions'],
+  rajasthani: ['indian-wedding-functions'], marathi: ['indian-wedding-functions'], bengali: ['indian-wedding-functions'], tamil: ['indian-wedding-functions'],
+  modern: ['digital-wedding-invitation-whatsapp', 'wedding-invitation-video'],
 };
 export function blogFor(occasion: string) {
   const keys = KEYWORDS[occasion] ?? [occasion];

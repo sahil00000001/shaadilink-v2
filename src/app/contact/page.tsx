@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
+import { withOg } from '@/lib/meta';
 import Link from '@/components/IntentLink';
 import PageIntro from '@/components/PageIntro';
 import { Arrow, External } from '@/components/Brand';
 import { SITE, app } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withOg({
   title: 'Contact us',
   description: 'Questions about your invitation, a payment or your data? Write to us and a person will reply.',
   alternates: { canonical: '/contact/' },
-};
+});
 
 export default function ContactPage() {
   return (
@@ -27,8 +28,8 @@ export default function ContactPage() {
             <p className="muted">We reply within 3 working days, and within 1 working day about a payment.</p>
             <div className="contact__make">
               <h2 className="h3">Short on time? <em>We’ll make it for you.</em></h2>
-              <p className="muted">Send your names, dates and venues on WhatsApp and we’ll set up your invitation for you to check.</p>
-              <a href={app.concierge} className="btn">Send details on WhatsApp <Arrow /></a>
+              <p className="muted">Send us your names, dates and venues and we’ll set up your invitation for you to check.</p>
+              <a href={app.concierge} className="btn">Send us your details <Arrow /></a>
             </div>
           </div>
           <div className="contact__side">

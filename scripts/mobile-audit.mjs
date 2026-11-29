@@ -77,7 +77,9 @@ function scan() {
     }
     if (el.matches('a[href], button, input:not([type=hidden]), select, summary, [role=button]')) {
       // touch targets: 40px tall (Apple/Google guidance) and at least 24px wide (WCAG 2.5.8)
-      if ((r.height < 40 || r.width < 24) && !el.closest('p, li p, .prose') && el.textContent.trim().length < 40) out.tap.push(`${name(el)} ${Math.round(r.width)}×${Math.round(r.height)} "${el.textContent.trim().slice(0, 20)}"`);
+      // a radio/checkbox inside its <label> is tapped through the label: measure what the finger hits
+      const t = el.matches('input') && el.closest('label') ? el.closest('label').getBoundingClientRect() : r;
+      if ((t.height < 40 || t.width < 24) && !el.closest('p, li p, .prose') && el.textContent.trim().length < 40) out.tap.push(`${name(el)} ${Math.round(t.width)}×${Math.round(t.height)} "${el.textContent.trim().slice(0, 20)}"`);
     }
   }
   return out;

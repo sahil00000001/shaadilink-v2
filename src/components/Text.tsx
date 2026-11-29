@@ -5,7 +5,7 @@ import type { ElementType, ReactNode } from 'react';
  * *asterisks* are set in italic vermilion — the brand's one form of emphasis.
  * The visual split is aria-hidden; screen readers get the plain sentence.
  */
-export function Split({ text, as: Tag = 'h2', className = '', delay = 0, id }: { text: string; as?: ElementType; className?: string; delay?: number; id?: string }) {
+export function Split({ text, as: Tag = 'h2', className = '', delay = 0, id, now = false }: { text: string; as?: ElementType; className?: string; delay?: number; id?: string; /** first screen: animate on first paint, no observer */ now?: boolean }) {
   const plain = text.replace(/\*/g, '');
   const words: { w: string; em: boolean }[] = [];
   let em = false;
@@ -15,7 +15,7 @@ export function Split({ text, as: Tag = 'h2', className = '', delay = 0, id }: {
     if (/\*[.,!?;:’']?$/.test(raw) && raw.length > 1) em = false;
   }
   return (
-    <Tag className={`split ${className}`} data-reveal="" id={id}>
+    <Tag className={`split${now ? ' split--now' : ''} ${className}`} data-reveal={now ? undefined : ''} id={id}>
       <span className="sr-only">{plain}</span>
       <span aria-hidden="true">
         {words.map((x, i) => (

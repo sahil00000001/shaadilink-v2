@@ -85,11 +85,16 @@ em, .em { font-style: italic; }
   color: var(--text);
 }
 .grain { position: relative; isolation: isolate; }
+/* Paper grain. The noise is a MASK over a flat colour, not a background image: a full-section
+   background image is what the browser picks as the page's "largest contentful paint", and it
+   paints late. On night surfaces the grain is a light dust (black grain under a screen blend was
+   invisible). */
 .grain::after {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image: var(--grain); background-size: 180px; opacity: 0.09; mix-blend-mode: multiply;
+  background: #000; opacity: 0.09; mix-blend-mode: multiply;
+  -webkit-mask: var(--grain) 0 0 / 180px; mask: var(--grain) 0 0 / 180px;
 }
-.night.grain::after, .grain.night::after { mix-blend-mode: screen; opacity: 0.05; }
+.night.grain::after, .grain.night::after { background: #fff4dc; mix-blend-mode: screen; opacity: 0.07; }
 
 /* icons default to the text size wherever they appear (components may size them up) */
 .arrow { width: 1em; height: 1em; flex: none; }
@@ -183,6 +188,20 @@ html.js .doorway.is-in > img, html.js .is-in .doorway > img, html.js .doorway.is
   transition: transform 1s var(--ease-out); transition-delay: calc(var(--i, 0) * 55ms + var(--d, 0ms));
 }
 .split.is-in .w > span, .is-in .split .w > span { transform: none; }
+
+/* First screen (page intros, hero): a CSS-only entrance that starts with the first paint. It never
+   waits for JavaScript or an observer, and text never starts fully transparent, so the browser
+   records its paint for LCP straight away instead of a second later. */
+.split.split--now .w > span { transition: none; animation: word-in 1s var(--ease-out) calc(var(--i, 0) * 55ms + var(--d, 0ms)) both; }
+@keyframes word-in { from { transform: translateY(108%); } to { transform: none; } }
+.enter { animation: enter-in 0.9s var(--ease-out) var(--d, 0ms) both; }
+@keyframes enter-in { from { opacity: 0.01; transform: translateY(1.25rem); } to { opacity: 1; transform: none; } }
+.doorway.doorway--now > * { transition: none; animation: door-in 1.25s var(--ease-door) 0.1s both; }
+.doorway.doorway--now > picture img { transition: none; animation: door-img 1.6s var(--ease-out) 0.1s both; }
+/* the painting rises into the opening from fully below it: the words are on screen first, the image
+   follows within the first second (a compositor animation; it never holds up the first paint) */
+@keyframes door-in { from { transform: translateY(101%); } to { transform: none; } }
+@keyframes door-img { from { transform: scale(1.14); } to { transform: none; } }
 
 /* generic fade-rise for small UI, used sparingly */
 .rise { opacity: 0; transform: translateY(1.25rem); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); transition-delay: var(--d, 0ms); }

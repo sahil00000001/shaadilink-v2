@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
+import { withOg } from '@/lib/meta';
 import Link from '@/components/IntentLink';
 import PageIntro from '@/components/PageIntro';
 import { Arrow } from '@/components/Brand';
 import { posts, formatDate } from '@/lib/blog';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withOg({
   title: 'Journal — invitation wording, etiquette and timing',
   description: 'Messages to copy for every function and festival, when to send invitations, whom to give the first card, and how RSVPs work on WhatsApp.',
   alternates: { canonical: '/blog/' },
-};
+});
 
 export default function BlogIndex() {
   const [lead, ...rest] = posts;

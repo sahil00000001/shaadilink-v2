@@ -246,7 +246,8 @@ for (const f of fs.readdirSync(path.join(ROOT, 'invitations/wedding')).filter((f
   const rel = `invitations/wedding/${f}`;
   const root = read(rel);
   const slug = f.replace('.html', '');
-  const h1 = clean(root.querySelector('h1')?.text);
+  // the page's h1 carries the native-script label as a separate span; keep the English heading
+  const h1 = clean(root.querySelector('h1')?.text).replace(/^[^ -ɏ]+(?=[A-Z])/u, '').trim();
   const intro = clean(root.querySelector('h1')?.parentNode?.querySelectorAll('p').map((p) => p.text).find((t) => clean(t).length > 40) || '');
   weddingKinds.push({ slug, h1, intro, ...meta(root), faq: faqOf(root), designs: harvestDesigns(rel, { kind: slug }) });
 }
@@ -363,6 +364,10 @@ for (const f of fs.readdirSync(path.join(ROOT, 'blog')).filter((f) => f.endsWith
   const m = body.match(/^<h2[^>]*>In short<\/h2><p>([\s\S]*?)<\/p>/);
   if (m && !summary) { summary = m[1]; body = body.slice(m[0].length); }
   body = body.replace(/<h2[^>]*>On this page<\/h2><ol[\s\S]*?<\/ol>/, '');
+  // message lists (label + quote) keep their Copy buttons; internal links keep the trailing slash
+  body = body
+    .replace(/<ul>((?:<li><p>[^<]*<\/p><blockquote>[\s\S]*?<\/blockquote><\/li>)+)<\/ul>/g, '<ul class="copy-list">$1</ul>')
+    .replace(/href="(\/[a-z0-9][a-z0-9\-/]*[a-z0-9-])(#[^"]*)?"/g, (m, p, h) => `href="${p}/${h || ''}"`);
   blog.push({
     slug: f.replace('.html', ''),
     title: clean(post.headline || root.querySelector('h1')?.text),

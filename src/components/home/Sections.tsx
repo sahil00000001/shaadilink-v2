@@ -6,6 +6,7 @@ import { Split, Em } from '../Text';
 import { app, LANGUAGES } from '@/lib/site';
 import { KIND_META, occasionName } from '@/lib/taxonomy';
 import type { Design } from '@/lib/catalog';
+import V3D from './V3D';
 
 /* ---------------------------------------------------------------- threshold */
 export function Manifesto() {
@@ -14,6 +15,8 @@ export function Manifesto() {
   const emph = new Set(['doorway.', 'come', 'in.', 'together.']);
   return (
     <section className="manifesto night grain" aria-label="Why ShaadiLink">
+      <V3D kind="rangoli" />
+      <V3D kind="diya" />
       <Garland />
       <div className="wrap manifesto__inner">
         <p className="label">The threshold</p>
@@ -65,6 +68,7 @@ export function Band({ a, b, night }: { a: string[]; b: string[]; night?: boolea
   );
   return (
     <div className={`band${night ? ' band--night' : ''}`} aria-hidden="true">
+      <V3D kind={night ? 'stars' : 'thread'} />
       {row(a, 'band__row--a')}
       {row(b, 'band__row--b')}
     </div>
@@ -85,7 +89,7 @@ export function Doorway({ gate, label }: { gate: string; label: string }) {
   // (native lazy-loading fetches them too early — they sit just below the hero)
   const src = (l: string) => `/media/openings/${gate}/${l}.webp`;
   return (
-    <figure className="dw" data-reveal="" tabIndex={0} aria-label={`${label}: tap or hover to open`}>
+    <figure className="dw" data-reveal="">
       <div className="dw__frame">
         <img className="dw__beyond" data-src={src('beyond')} alt="" decoding="async" width={360} height={640} />
         <span className="dw__light" aria-hidden="true" />
@@ -101,6 +105,7 @@ export function Openings() {
   return (
     <section className="openings surface-paper grain" aria-labelledby="openings-title" data-lazy="">
       <div className="openings__viewport">
+        <V3D kind="petals" />
         <div className="wrap openings__head">
           <Split id="openings-title" text="More than two hundred ways *to open*" className="display" />
           <p className="lead">Gates part, curtains lift, ribbons untie, a flower blooms. Every design arrives with its own opening and music — or your song.</p>
@@ -121,8 +126,10 @@ export function Openings() {
 export function Collection({ feature, columns, occasionCounts, total }: { feature: Design; columns: Design[][]; occasionCounts: [string, number][]; total: number }) {
   return (
     <section className="collection section night grain" aria-labelledby="collection-title">
+      <V3D kind="bokeh" />
       <div className="wrap">
         <div className="shead">
+          <V3D kind="arch" />
           <div>
             <p className="label eyebrow">The collection</p>
             <Split id="collection-title" text="Painted by hand, *chosen by families*" className="h1" />
@@ -185,6 +192,7 @@ export function Album({ trio }: { trio: Design[] }) {
   return (
     <section className="album surface-paper grain" aria-labelledby="album-title">
       <div className="album__stage">
+        <V3D kind="plane" />
         <div className="wrap album__layout">
           <div className="album__intro">
             <p className="label eyebrow">How it works</p>
@@ -192,6 +200,7 @@ export function Album({ trio }: { trio: Design[] }) {
             <ol className="album__dots" aria-hidden="true">
               {[0, 1, 2, 3].map((i) => <li key={i} data-on={i === 0 || undefined} />)}
             </ol>
+            <V3D kind="seal" />
           </div>
           <div className="album__book">
             <article className="page" style={{ zIndex: 4 }}>
@@ -286,8 +295,10 @@ const FEATURES: { t: string; d: string }[] = [
 export function Features() {
   return (
     <section className="features section night grain" aria-labelledby="features-title">
+      <V3D kind="lanterns" />
       <div className="wrap">
         <div className="features__lang" aria-label="Card languages">
+          <V3D kind="glyphs" />
           <p className="label">In your language — or two on one card</p>
           <p className="features__names" aria-hidden="true">
             {LANGUAGES.map((l, i) => (
@@ -321,6 +332,7 @@ export function Features() {
 export function Traditions({ ceremonies }: { ceremonies: Record<string, string[]> }) {
   return (
     <section className="traditions section surface-paper grain" aria-labelledby="traditions-title">
+      <V3D kind="toran" />
       <div className="wrap">
         <div className="shead">
           <div>
@@ -341,6 +353,7 @@ export function Traditions({ ceremonies }: { ceremonies: Record<string, string[]
             </li>
           ))}
         </ul>
+        <V3D kind="lotus" />
       </div>
     </section>
   );
@@ -366,6 +379,7 @@ export function PricingBand() {
         <ul className="pband__plans">
           {plans.map((p) => (
             <li key={p.name} className={`pband__plan${p.star ? ' is-star' : ''}`} data-reveal="">
+              {p.star ? <><V3D kind="foil" /><V3D kind="rings" /></> : null}
               <p className="label">{p.note}</p>
               <h3 className="h2">{p.name}</h3>
               <p className="pband__price"><span className="num">₹{p.price}</span><small>once, per invitation</small></p>
@@ -376,9 +390,9 @@ export function PricingBand() {
         <div className="pband__help">
           <div>
             <h3 className="h3">Short on time? <Em text="*We’ll make it for you.*" /></h3>
-            <p className="muted">Send your names, dates and venues on WhatsApp and we’ll set up your invitation for you to check.</p>
+            <p className="muted">Send us your names, dates and venues and we’ll set up your invitation for you to check.</p>
           </div>
-          <a href={app.concierge} className="btn btn--ghost">Send details on WhatsApp <Arrow /></a>
+          <a href={app.concierge} className="btn btn--ghost">Send us your details <Arrow /></a>
         </div>
       </div>
     </section>
@@ -389,6 +403,8 @@ export function PricingBand() {
 export function FinalCall() {
   return (
     <section className="finale night grain" aria-labelledby="finale-title">
+      <V3D kind="fireworks" />
+      <V3D kind="infinity" />
       <div className="finale__arch" aria-hidden="true"><span /></div>
       <div className="wrap finale__inner">
         <Split id="finale-title" text="Your doorway is *ready*" className="display" />
@@ -401,6 +417,7 @@ export function FinalCall() {
           <li>No app for guests</li><li>Every function in one link</li><li>Change details any time</li>
         </ul>
       </div>
+      <V3D kind="shower" />
     </section>
   );
 }

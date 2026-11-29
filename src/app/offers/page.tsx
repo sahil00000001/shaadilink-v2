@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { withOg } from '@/lib/meta';
+import Link from '@/components/IntentLink';
 import PageIntro from '@/components/PageIntro';
 import CopyButton from '@/components/CopyButton';
 import { Arrow } from '@/components/Brand';
 import { app } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withOg({
   title: 'Offers and coupon codes',
   description: 'Copy a code and type it when you choose a package for your invitation. Festival offers apply by themselves at checkout.',
   alternates: { canonical: '/offers/' },
-};
+});
 
 export default function OffersPage() {
   return (
@@ -43,7 +44,7 @@ export default function OffersPage() {
                   <li>Only for your first package purchase on ShaadiLink.</li>
                   <li>Once per account.</li>
                   <li>One offer per payment; it can’t be combined with other codes.</li>
-                  <li>At least ₹1 is always left to pay.</li>
+                  <li>This code always leaves at least ₹1 to pay.</li>
                 </ul>
               </details>
               <a href={app.startFree} className="link">Use this offer <Arrow /></a>

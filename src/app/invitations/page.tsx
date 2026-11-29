@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
+import { withOg } from '@/lib/meta';
 import Link from '@/components/IntentLink';
 import PageIntro from '@/components/PageIntro';
 import Art from '@/components/Art';
 import { designs, designsFor } from '@/lib/catalog';
 import { OCCASION_GROUPS, occasionName } from '@/lib/taxonomy';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withOg({
   title: 'Invitations for every occasion',
   description: 'Forty celebrations, from roka to retirement: weddings and every function, birthdays, baby showers, festivals, housewarmings, shop openings and more.',
   alternates: { canonical: '/invitations/' },
-};
+});
 
 export default function OccasionsIndex() {
   return (

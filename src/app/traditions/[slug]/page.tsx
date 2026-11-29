@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { withOg } from '@/lib/meta';
 import Link from '@/components/IntentLink';
 import { notFound } from 'next/navigation';
 import PageIntro from '@/components/PageIntro';
@@ -7,6 +8,7 @@ import Faq from '@/components/Faq';
 import { Arrow } from '@/components/Brand';
 import { traditions, pick } from '@/lib/catalog';
 import { app } from '@/lib/site';
+import { KIND_META } from '@/lib/taxonomy';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -20,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const t = traditions.find((x) => x.slug === slug);
   if (!t) return {};
-  return { title: t.title || t.h1, description: t.description || t.intro, alternates: { canonical: `/traditions/${t.slug}/` } };
+  return withOg({ title: t.title || t.h1, description: t.description || t.intro, alternates: { canonical: `/traditions/${t.slug}/` } });
 }
 
 export default async function TraditionPage({ params }: Props) {
@@ -34,12 +36,12 @@ export default async function TraditionPage({ params }: Props) {
     <>
       <PageIntro
         night
-        crumbs={[{ name: 'Traditions', href: '/invitations/wedding/' }, { name: t.name, href: `/traditions/${t.slug}/` }]}
+        crumbs={[{ name: 'Wedding', href: '/invitations/wedding/' }, { name: t.name, href: `/traditions/${t.slug}/` }]}
         eyebrow={t.name}
         title={`${words.slice(0, -3).join(' ')} *${words.slice(-3).join(' ')}*`}
         lead={t.intro}
         actions={<>
-          {t.kind ? <Link href={`/invitations/wedding/${t.kind}/`} className="btn">See {t.name} designs <Arrow /></Link> : null}
+          {t.kind ? <Link href={`/invitations/wedding/${t.kind}/`} className="btn">See {KIND_META[t.kind]?.name ?? t.name} designs <Arrow /></Link> : null}
           <a href={app.startFree} className="btn btn--ghost">Begin free</a>
         </>}
       />

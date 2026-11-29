@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
+import { withOg } from '@/lib/meta';
 import PageIntro from '@/components/PageIntro';
 import { Logo, Wordmark } from '@/components/Brand';
 import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withOg({
   title: 'Brand book',
   description: 'The ShaadiLink identity: name, mark, colour, type and motion, and why.',
   alternates: { canonical: '/brand-book/' },
   robots: { index: false, follow: true },
-};
+});
 
 const MEANING = [
   { k: 'Shaadi', v: 'The wedding, in the word every Indian family uses for it, across languages and regions.' },

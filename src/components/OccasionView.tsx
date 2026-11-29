@@ -19,12 +19,18 @@ type Props = {
   showKinds?: boolean;
   activeKind?: string;
   eyebrow?: string;
+  /** where "see all" goes: the designs page pre-filtered to exactly the set this page counts */
+  browseHref?: string;
+  /** a wedding tradition's own page (ceremonies, wording), linked from its designs page */
+  tradition?: { href: string; name: string };
 };
 
-export default function OccasionView({ slug, title, lead, crumbs, designs, faq, showKinds, activeKind, eyebrow }: Props) {
+export default function OccasionView({ slug, title, lead, crumbs, designs, faq, showKinds, activeKind, eyebrow, browseHref, tradition }: Props) {
+  const browse = browseHref ?? `/designs/?occasion=${slug}`;
   const shown = designs.slice(0, 24);
   const cover = designs.find((d) => d.image);
-  const articles = blogFor(slug).slice(0, 3);
+  // a tradition's own articles first (Nikah wording on the Nikah page), then the occasion's
+  const articles = [...new Map([...(activeKind ? blogFor(activeKind) : []), ...blogFor(slug)].map((a) => [a.slug, a])).values()].slice(0, 3);
   const group = OCCASION_GROUPS.find((g) => g.slugs.includes(slug));
   const siblings = (group?.slugs ?? []).filter((s) => s !== slug).slice(0, 8);
   return (
@@ -37,10 +43,11 @@ export default function OccasionView({ slug, title, lead, crumbs, designs, faq, 
         actions={
           <>
             <a href={app.create(shown[0]?.slug ?? '', slug)} className="btn">Begin with a design <Arrow /></a>
-            <Link href={`/designs/?occasion=${slug}`} className="btn btn--ghost">Filter all {designs.length} designs</Link>
+            <Link href={browse} className="btn btn--ghost">Filter all {designs.length} designs</Link>
+            {tradition ? <Link href={tradition.href} className="link">{tradition.name} ceremonies and wording <Arrow /></Link> : null}
           </>
         }
-        aside={cover?.image ? <div className="intro__art doorway" data-reveal=""><Art src={cover.image} alt={cover.alt} priority sizes="(max-width: 820px) 70vw, 360px" /></div> : undefined}
+        aside={cover?.image ? <div className="intro__art doorway doorway--now"><Art src={cover.image} alt={cover.alt} priority sizes="(max-width: 820px) 70vw, 360px" /></div> : undefined}
       />
 
       {showKinds ? (
@@ -68,7 +75,7 @@ export default function OccasionView({ slug, title, lead, crumbs, designs, faq, 
             <h2 id="designs-title" className="h2">Designs to <em>start from</em></h2>
             <div className="shead__note">
               <p>Showing {shown.length} of {designs.length}. Every design works for every function, with music, maps and replies.</p>
-              <Link href={`/designs/?occasion=${slug}`} className="link">See all {designs.length} <Arrow /></Link>
+              <Link href={browse} className="link">See all {designs.length} <Arrow /></Link>
             </div>
           </div>
           <div className="dgrid">

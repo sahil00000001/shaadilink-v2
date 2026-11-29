@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import DesignCard, { type CardDesign } from './DesignCard';
 import { KIND_META, OCCASION_GROUPS, occasionName, TIER_PRICE, type TierKey } from '@/lib/taxonomy';
 
@@ -12,7 +13,7 @@ const EMPTY: Filters = { q: '', occasion: '', kind: '', format: '', tier: '', co
 const PAGE = 24;
 
 const FORMATS = [
-  { v: '', l: 'Every kind' }, { v: 'story', l: 'Story · 9 pages' }, { v: 'scene', l: 'Scene · 1 page' }, { v: 'card', l: '3D card' },
+  { v: '', l: 'Every kind' }, { v: 'story', l: 'Story · 4 to 10 pages' }, { v: 'scene', l: 'Scene · 1 page' }, { v: 'card', l: '3D card' },
 ];
 const TIERS: { v: string; l: string }[] = [
   { v: '', l: 'Any price' }, { v: 'free', l: 'Free' }, { v: 'premium', l: 'Premium' }, { v: 'royal', l: 'Royal' }, { v: 'signature', l: 'Signature' },
@@ -25,6 +26,17 @@ function readUrl(): Filters {
     tier: p.get('tier') ?? '', collection: p.get('collection') ?? '', sort: p.get('sort') ?? 'recommended',
   };
 }
+
+/** Reports the URL's query whenever the router changes it (a header "Designs" link, Back/Forward).
+    Isolated in its own Suspense boundary so reading search params never opts the grid out of
+    static rendering. */
+function QueryWatch({ onChange }: { onChange: (qs: string) => void }) {
+  const sp = useSearchParams();
+  const qs = sp.toString();
+  useEffect(() => { onChange(qs); }, [qs, onChange]);
+  return null;
+}
+const same = (a: Filters, b: Filters) => (Object.keys(a) as (keyof Filters)[]).every((k) => a[k] === b[k]);
 
 export default function DesignBrowser({ initial, total, collections }: { initial: LiteDesign[]; total: number; collections: LiteCollection[] }) {
   const [f, setF] = useState<Filters>(EMPTY);
@@ -62,6 +74,17 @@ export default function DesignBrowser({ initial, total, collections }: { initial
     window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
   }, [f]);
 
+  // the router changed the query under us: follow it (our own replaceState writes match and no-op)
+  const fRef = useRef(f);
+  fRef.current = f;
+  const onQuery = useRef((qs: string) => {
+    if (!ready.current) return;
+    const next = readUrl();
+    if (!same(next, fRef.current)) { setF(next); setLimit(PAGE); if (qs) ensureAllRef.current(); }
+  }).current;
+  const ensureAllRef = useRef(ensureAll);
+  ensureAllRef.current = ensureAll;
+
   const set = (patch: Partial<Filters>) => { ensureAll(); setF((x) => ({ ...x, ...patch })); setLimit(PAGE); };
 
   const results = useMemo(() => {
@@ -93,12 +116,13 @@ export default function DesignBrowser({ initial, total, collections }: { initial
   const showKinds = !f.occasion || OCCASION_GROUPS[0].slugs.includes(f.occasion);
   const narrowed = active.length > 0 || f.sort !== 'recommended';
   const waiting = narrowed && !all && !failed;              // filters set, full catalogue still on its way
-  const count = all ? results.length : narrowed ? null : total;
-  const available = all ? results.length : total;
+  const count = all || failed ? results.length : narrowed ? null : total;
+  const available = all || failed ? results.length : total;
   const more = () => { ensureAll(); setLimit((l) => l + PAGE); };
 
   return (
     <div className="browser">
+      <Suspense fallback={null}><QueryWatch onChange={onQuery} /></Suspense>
       <div className="browser__collections" role="group" aria-label="Collections">
         {collections.map((c) => (
           <button key={c.slug} type="button" className="ctile" aria-pressed={f.collection === c.slug} onClick={() => set({ collection: f.collection === c.slug ? '' : c.slug })}>
@@ -116,7 +140,7 @@ export default function DesignBrowser({ initial, total, collections }: { initial
         </div>
         <div className="field">
           <label htmlFor="occasion">Occasion</label>
-          <select id="occasion" className="input" value={f.occasion} onChange={(e) => set({ occasion: e.target.value })}>
+          <select id="occasion" className="input" value={f.occasion} onChange={(e) => { const o = e.target.value; set({ occasion: o, ...(o && !OCCASION_GROUPS[0].slugs.includes(o) ? { kind: '' } : {}) }); }}>
             <option value="">Every occasion</option>
             {OCCASION_GROUPS.map((g) => (
               <optgroup key={g.title} label={g.title}>
@@ -175,6 +199,7 @@ export default function DesignBrowser({ initial, total, collections }: { initial
         ) : null}
       </div>
 
+      {failed ? <p className="note" role="status">Couldn’t load every design just now — searching the first {initial.length}. Refresh to try again.</p> : null}
       {results.length || waiting ? (
         <>
           <div className={`dgrid${waiting ? ' is-waiting' : ''}`} aria-busy={waiting || undefined}>
@@ -189,7 +214,6 @@ export default function DesignBrowser({ initial, total, collections }: { initial
               </button>
             </div>
           ) : null}
-          {failed ? <p className="note">Couldn’t load every design just now — showing the first {initial.length}. Refresh to try again.</p> : null}
         </>
       ) : (
         <div className="empty">

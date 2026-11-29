@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { preload } from 'react-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Cursor from '@/components/Cursor';
@@ -13,8 +14,9 @@ import '@/styles/home.css';
 import '@/styles/pages.css';
 import '@/styles/motion.css';
 
-/** Critical fonts, preloaded so the first layout already has them (no swap relayout). */
-const PRELOAD = ['/fonts/instrument-serif-latin.woff2', '/fonts/instrument-serif-italic-latin.woff2', '/fonts/manrope-latin.woff2'];
+/** Critical fonts, preloaded so the first layout already has them (no swap relayout). The italic is
+    preloaded only by pages whose first heading uses it (see `preloadItalic`). */
+const PRELOAD = ['/fonts/instrument-serif-latin.woff2', '/fonts/manrope-latin.woff2'];
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -52,10 +54,15 @@ var lio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInte
 /* below-the-fold art waits for the first scroll/touch: nobody reaches it without one, and it must
    never compete with the first paint (on phones it sits within a screen or two of the hero) */
 var LZ=['scroll','wheel','touchstart','pointerdown','keydown'];
-var lazyGo=function(){LZ.forEach(function(t){removeEventListener(t,lazyGo);});document.querySelectorAll('[data-lazy]').forEach(function(el){lio.observe(el);});};
+var lazyOn=false;
+var lazyGo=function(){lazyOn=true;LZ.forEach(function(t){removeEventListener(t,lazyGo);});document.querySelectorAll('[data-lazy]').forEach(function(el){lio.observe(el);});};
 if(scrollY>40)lazyGo();else LZ.forEach(function(t){addEventListener(t,lazyGo,{passive:true});});
-new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.hasAttribute&&n.hasAttribute('data-reveal'))io.observe(n);scan(n);}});});}).observe(document.body,{childList:true,subtree:true});
-if(matchMedia('(max-width: 640px)').matches)document.querySelectorAll('.fcol[open]').forEach(function(d){d.removeAttribute('open');});
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.hasAttribute&&n.hasAttribute('data-reveal'))io.observe(n);scan(n);
+if(lazyOn){if(n.hasAttribute('data-lazy'))lio.observe(n);n.querySelectorAll('[data-lazy]').forEach(function(el){lio.observe(el);});}}});});}).observe(document.body,{childList:true,subtree:true});
+var fm=matchMedia('(max-width: 640px)');
+var fold=function(){document.querySelectorAll('.fcol').forEach(function(d){if(fm.matches)d.removeAttribute('open');else d.setAttribute('open','');});};
+if(fm.matches)fold();if(fm.addEventListener)fm.addEventListener('change',fold);
+addEventListener('click',function(e){if(!fm.matches&&e.target.closest&&e.target.closest('.fcol>summary'))e.preventDefault();});
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
 var fx=document.createElement('div');fx.className='tapfx';fx.setAttribute('aria-hidden','true');document.body.appendChild(fx);
 var C=['#e8a33d','#b81e3c','#e2c688','#faf4e8','#e0566c','#c9a35f'];
@@ -68,11 +75,10 @@ s.onanimationend=gone;fx.appendChild(s);}},{passive:true});}
 })();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // React's own preload: one tag per font (hand-written <link>s in <head> were emitted twice)
+  PRELOAD.forEach((href) => preload(href, { as: 'font', type: 'font/woff2', crossOrigin: '' }));
   return (
     <html lang="en-IN">
-      <head>
-        {PRELOAD.map((href) => <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="" />)}
-      </head>
       <body>
         <a href="#main" className="skip-link">Skip to content</a>
         <div className="progress" aria-hidden="true" />

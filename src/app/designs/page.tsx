@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
+import { withOg } from '@/lib/meta';
 import PageIntro from '@/components/PageIntro';
 import DesignBrowser from '@/components/DesignBrowser';
 import { liteCatalog, liteCollections } from '@/lib/lite';
 import { designs } from '@/lib/catalog';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withOg({
   title: 'Invitation designs — painted scenes, stories and 3D cards',
   description: `Browse ${designs.length} painted invitation designs for weddings, engagements, birthdays, festivals and more. Filter by occasion, tradition and price, then open any design live.`,
   alternates: { canonical: '/designs/' },
-};
+});
 
 export default function DesignsPage() {
   return (

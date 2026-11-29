@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { withOg } from '@/lib/meta';
+import Link from '@/components/IntentLink';
 import PageIntro from '@/components/PageIntro';
 import Faq from '@/components/Faq';
 import { Arrow } from '@/components/Brand';
 import { app } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withOg({
   title: 'Pricing — one price per invitation, no subscription',
   description: 'Make your invitation and share it free. Choose Basic, Celebration or Grand for one invitation when you want no watermark, the invitation video or more invites.',
   alternates: { canonical: '/pricing/' },
-};
+});
 
 const PLANS = [
   {
@@ -27,7 +28,7 @@ const PLANS = [
 ];
 const MATRIX: [string, number][] = [['Free', 0], ['Premium', 299], ['Royal', 399], ['Signature', 499]];
 const FAQ = [
-  { q: 'Is it really free to make an invitation?', a: 'Yes. Make an invitation with any free design, with every function, share it on WhatsApp and collect replies without paying. Free invitations carry a small “Made with ShaadiLink” in the corner.' },
+  { q: 'Is it really free to make an invitation?', a: 'Yes. Make an invitation with any free design, with every function, share it on WhatsApp and collect replies without paying. Invitations shared without a package carry a small “Made with ShaadiLink” in the corner; any package, even Basic on a free design, removes it.' },
   { q: 'Is this a subscription?', a: 'No. You pay once for one invitation, and nothing renews or charges again.' },
   { q: 'Which package do I need for a wedding?', a: 'Every package covers every function. For most weddings we suggest Celebration, for the invitation video and more invites; Grand adds unlimited invites and a video for every function.' },
   { q: 'Do guests pay anything?', a: 'Never. Guests open the invitation and reply free, without an app or signing in.' },

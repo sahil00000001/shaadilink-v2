@@ -4,6 +4,7 @@ import ClassicCard from './ClassicCard';
 import { Arrow } from './Brand';
 import { app } from '@/lib/site';
 import { TIER_LABEL, TIER_PRICE, FORMAT_LABEL, type TierKey } from '@/lib/taxonomy';
+import { pagesLabel } from '@/lib/pages';
 
 export type CardDesign = {
   slug: string;
@@ -24,7 +25,7 @@ export function priceLine(tier: string) {
 }
 
 export default function DesignCard({ d, occasion, sizes, priority, reveal = true }: { d: CardDesign; occasion?: string; sizes?: string; priority?: boolean; reveal?: boolean }) {
-  const pages = d.format === 'story' ? '9 pages' : d.format === 'scene' ? '1 page' : 'opens in 3D';
+  const pages = pagesLabel(d);
   return (
     <article className="dcard" data-reveal={reveal ? '' : undefined}>
       {/* duplicate of the title link for pointer users; one keyboard/screen-reader stop per card */}

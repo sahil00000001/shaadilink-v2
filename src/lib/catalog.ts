@@ -4,6 +4,7 @@ import occasionsJson from '@/content/occasions.json';
 import kindsJson from '@/content/wedding-kinds.json';
 import traditionsJson from '@/content/traditions.json';
 import homeJson from '@/content/home.json';
+import { occasionName } from './taxonomy';
 export { OCCASION_GROUPS, KIND_META, occasionName, TIER_LABEL, TIER_PRICE, FORMAT_LABEL } from './taxonomy';
 
 export type Tier = 'free' | 'premium' | 'royal' | 'signature';
@@ -40,7 +41,17 @@ export type Tradition = {
   faq: Faq[]; designs: string[]; kind?: string;
 };
 
-export const designs = designsJson as Design[];
+const KIND_WORD: Record<Format, string> = { scene: 'A living painting', story: 'A painted story, page by page', card: 'A card that opens in 3D' };
+/** 85 designs arrive with no description; give them a true, plain one so pages, alt text and
+    previews never render empty. */
+export const designs = (designsJson as Design[]).map((d) => (d.alt.trim() ? d : {
+  ...d,
+  alt: `${d.name}: ${occasionName(d.occasions[0] || 'wedding')} invitation design. ${KIND_WORD[d.format] ?? 'A painted design'} for ${d.occasions.slice(0, 3).map((o) => occasionName(o).toLowerCase()).join(', ')}, with your names and every function.`,
+}));
+
+export { pageCount, pagesLabel } from './pages';
+/** The description after the "Name: Occasion invitation design." prefix. */
+export const describe = (alt: string) => alt.replace(/^[^:]+:\s*/, '').replace(/^.*?invitation design\.\s*/i, '').trim();
 export const collections = collectionsJson as Collection[];
 export const occasions = occasionsJson as Occasion[];
 export const weddingKinds = kindsJson as WeddingKind[];

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { withOg } from '@/lib/meta';
 import Link from '@/components/IntentLink';
 import { notFound } from 'next/navigation';
 import Faq from '@/components/Faq';
@@ -18,10 +19,10 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getPost((await params).slug);
   if (!p) return {};
-  return {
+  return withOg({
     title: p.title, description: p.description, alternates: { canonical: `/blog/${p.slug}/` },
     openGraph: { type: 'article', publishedTime: p.date, authors: [p.author] },
-  };
+  });
 }
 
 export default async function PostPage({ params }: Props) {
@@ -34,7 +35,7 @@ export default async function PostPage({ params }: Props) {
         <header className="post__head surface-paper grain">
           <div className="wrap post__head-inner">
             <nav aria-label="Breadcrumb" className="crumbs">
-              <ol><li><Link href="/">Home</Link></li><li><Link href="/blog/">Journal</Link></li><li><span aria-current="page">{p.category}</span></li></ol>
+              <ol><li><Link href="/">Home</Link></li><li><Link href="/blog/">Journal</Link></li><li><span aria-current="page" className="crumbs__current">{p.title}</span></li></ol>
             </nav>
             <p className="label">{p.category}</p>
             <Split as="h1" text={p.title} className="h1 post__title" />

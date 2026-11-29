@@ -1,9 +1,10 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/IntentLink';
 import { useEffect, useRef, useState } from 'react';
 import { Arrow } from '../Brand';
 import { Split } from '../Text';
+import V3D from './V3D';
 import { app } from '@/lib/site';
 import type { GateName, GateScene, Quality } from '../three/gate-scene';
 
@@ -30,8 +31,8 @@ function capability(): Quality | 'off' {
 }
 
 const poster = (g: GateName, state: 'closed' | 'open') => ({
-  avif: `/media/gates/${g}/poster-${state}-480.avif 480w, /media/gates/${g}/poster-${state}-800.avif 800w`,
-  webp: `/media/gates/${g}/poster-${state}-480.webp 480w, /media/gates/${g}/poster-${state}-800.webp 800w`,
+  avif: `/media/gates/${g}/poster-${state}-480.avif 480w, /media/gates/${g}/poster-${state}-600.avif 600w, /media/gates/${g}/poster-${state}-800.avif 800w`,
+  webp: `/media/gates/${g}/poster-${state}-480.webp 480w, /media/gates/${g}/poster-${state}-600.webp 600w, /media/gates/${g}/poster-${state}-800.webp 800w`,
   src: `/media/gates/${g}/poster-${state}-800.webp`,
 });
 
@@ -53,6 +54,8 @@ export default function HeroGate({ designCount }: { designCount: number }) {
     // phones: stop the camera at the open doorway (the painting beyond stays sharp and fills the
     // screen) instead of pushing through it, where it magnifies into a blur on a small screen
     const depth = window.matchMedia('(max-width: 600px)').matches ? 0.6 : 1;
+    // reduced motion: the hero is one still screen; the push-in zoom would jump straight to 3.4x
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const update = () => {
       raf = 0;
       const r = host.getBoundingClientRect();
@@ -75,6 +78,7 @@ export default function HeroGate({ designCount }: { designCount: number }) {
     let cancelled = false;
     let io: IntersectionObserver | null = null;
     let ro: ResizeObserver | null = null;
+    let inView = true;
 
     const boot = async () => {
       if (cancelled || sceneRef.current || !canvasRef.current || !stageRef.current || !stickyRef.current) return;
@@ -105,18 +109,29 @@ export default function HeroGate({ designCount }: { designCount: number }) {
         });
         if (cancelled) { scene.dispose(); return; }
         sceneRef.current = scene;
+        // the GPU can drop the context (driver reset, Android backgrounding): fall back to the poster
+        const canvas = canvasRef.current!;
+        const onLost = () => {
+          canvas.removeEventListener('webglcontextlost', onLost);
+          const s = sceneRef.current;
+          sceneRef.current = null;
+          try { s?.setActive(false); } catch { /* already gone */ }
+          setMode('poster');
+        };
+        canvas.addEventListener('webglcontextlost', onLost);
         // the doorway opens a beat after the scene takes over from the poster
         window.setTimeout(() => scene.open(), 450);
         ro = new ResizeObserver(() => scene.layout());
         ro.observe(stickyRef.current!);
-        io = new IntersectionObserver(([e]) => scene.setActive(e.isIntersecting && !document.hidden));
+        io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; scene.setActive(inView && !document.hidden); });
         io.observe(hostRef.current!);
       } catch {
         setMode('poster'); // any WebGL failure: the poster stays, nothing breaks
       }
     };
 
-    const onVis = () => sceneRef.current?.setActive(!document.hidden);
+    // returning to the tab resumes rendering only if the hero is actually on screen
+    const onVis = () => sceneRef.current?.setActive(inView && !document.hidden);
     document.addEventListener('visibilitychange', onVis);
 
     const triggers = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'] as const;
@@ -147,9 +162,10 @@ export default function HeroGate({ designCount }: { designCount: number }) {
 
   const choose = async (g: GateName) => {
     if (!sceneRef.current || busy || g === door) return;
+    const prev = door;
     setBusy(true);
     setDoor(g);
-    try { await sceneRef.current.setGate(g); } finally { setBusy(false); }
+    try { await sceneRef.current.setGate(g); } catch { setDoor(prev); } finally { setBusy(false); }
   };
 
   const p = poster('jugnu-parda', 'closed');
@@ -159,11 +175,11 @@ export default function HeroGate({ designCount }: { designCount: number }) {
         <div className="hero__bg" aria-hidden="true" />
         <div ref={stageRef} className="hero__stage">
           <picture className="hero__poster">
-            <source type="image/avif" srcSet={p.avif} sizes="(max-width: 600px) 100vw, (max-width: 820px) 60vw, 30vw" />
+            <source type="image/avif" srcSet={p.avif} sizes="(max-width: 600px) 82vw, (max-width: 820px) 60vw, 30vw" />
             <img
               src={p.src}
               srcSet={p.webp}
-              sizes="(max-width: 600px) 100vw, (max-width: 820px) 60vw, 30vw"
+              sizes="(max-width: 600px) 82vw, (max-width: 820px) 60vw, 30vw"
               width={941}
               height={1672}
               alt="A carved terracotta arch with lit diyas, its curtain-doors painted with a moonlit lotus lake — one of the openings guests see when they tap an invitation."
@@ -174,14 +190,15 @@ export default function HeroGate({ designCount }: { designCount: number }) {
           <span className="hero__foil" aria-hidden="true" />
         </div>
         <canvas ref={canvasRef} className="hero__canvas" aria-hidden="true" />
+        <V3D kind="motes" />
 
         <div className="hero__copy wrap">
           <p className="label hero__kicker">Invitations for Indian celebrations</p>
-          <Split as="h1" id="hero-title" text="Invitations your guests *step into*" className="hero__title" />
-          <p className="hero__lead rise" data-reveal="" style={{ ['--d' as string]: '380ms' }}>
+          <Split as="h1" id="hero-title" text="Invitations your guests *step into*" className="hero__title" now />
+          <p className="hero__lead enter" style={{ ['--d' as string]: '360ms' }}>
             Painted designs that open like a doorway. Add your names and every function, send one link on WhatsApp, and watch the replies arrive.
           </p>
-          <div className="cluster hero__actions rise" data-reveal="" style={{ ['--d' as string]: '480ms' }}>
+          <div className="cluster hero__actions enter" style={{ ['--d' as string]: '460ms' }}>
             <a href={app.startFree} className="btn">Begin free <Arrow /></a>
             <Link href="/sample/chaand-kalayein/" className="btn btn--ghost">Open a live invitation</Link>
           </div>
@@ -194,7 +211,8 @@ export default function HeroGate({ designCount }: { designCount: number }) {
                 className="hero__door"
                 aria-pressed={door === d.name}
                 aria-label={d.label}
-                disabled={mode !== '3d' || busy}
+                disabled={mode !== '3d'}
+                aria-disabled={busy || undefined}
                 onClick={() => choose(d.name)}
                 onPointerEnter={() => sceneRef.current?.prefetch(d.name)}
                 onFocus={() => sceneRef.current?.prefetch(d.name)}

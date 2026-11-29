@@ -24,11 +24,13 @@ export default function CopyLists({ target }: { target: string }) {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.copy-btn');
       if (!b) return;
       const li = b.closest('li')!;
-      const quote = li.querySelector('blockquote, p:last-of-type');
+      const quote = li.querySelector(':scope > blockquote') ?? li.querySelector('blockquote, p:last-of-type');
       const text = (quote ?? li).textContent?.trim() ?? '';
-      try { await navigator.clipboard.writeText(text); } catch { /* clipboard unavailable */ }
-      b.textContent = 'Copied';
-      window.setTimeout(() => (b.textContent = 'Copy'), 1600);
+      let ok = true;
+      try { await navigator.clipboard.writeText(text); } catch { ok = false; }
+      // never claim a copy that didn't happen; the message stays selectable either way
+      b.textContent = ok ? 'Copied' : 'Select and copy';
+      window.setTimeout(() => (b.textContent = 'Copy'), ok ? 1600 : 3000);
     };
     root.addEventListener('click', onClick);
     return () => root.removeEventListener('click', onClick);

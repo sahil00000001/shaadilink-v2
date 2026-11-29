@@ -73,7 +73,7 @@ async function composite(g, open) {
 for (const g of GATES) {
   for (const state of ['closed', 'open']) {
     queue.push(Object.assign(async () => {
-      const outs = [480, 800].flatMap((w) => ['avif', 'webp'].map((f) => [w, f]));
+      const outs = [480, 600, 800].flatMap((w) => ['avif', 'webp'].map((f) => [w, f]));
       if (outs.every(([w, f]) => !fresh(path.join(OUT, 'gates', g, `poster-${state}-${w}.${f}`)))) return;
       const buf = await composite(g, state === 'open');
       for (const [w, f] of outs) await variant(buf, path.join(OUT, 'gates', g, `poster-${state}-${w}.${f}`), { width: w, format: f, quality: f === 'avif' ? 50 : 72 });

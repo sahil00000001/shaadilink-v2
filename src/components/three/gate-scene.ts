@@ -410,7 +410,14 @@ export async function createGateScene(opts: {
 
   /* ---- boot ---- */
   let current: GateName = opts.gate;
-  applyGate(await loadGate(current));
+  let first: Record<string, Texture>;
+  try { first = await loadGate(current); } catch (err) {
+    window.removeEventListener('pointermove', onPointer);
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw err;
+  }
+  applyGate(first);
   setDoors(0);
   layout();
   renderer.compile(scene, camera);
@@ -441,7 +448,16 @@ export async function createGateScene(opts: {
       const next = loadGate(name);
       await new Promise<void>((r) => tween({ from: openAmt, to: 0, dur: 0.9, ease: easeInOutCubic, set: setDoors, done: r }));
       tween({ from: glowAmt, to: 0.15, dur: 0.6, ease: easeInOutCubic, set: (v) => (glowAmt = v) });
-      applyGate(await next);
+      let tex: Record<string, Texture>;
+      try { tex = await next; } catch (err) {
+        // the new paintings didn't arrive: forget the failed load (so a retry fetches again) and reopen this gate
+        cache.delete(name);
+        tween({ from: 0, to: 1, dur: 1.4, ease: easeOutExpo, set: setDoors, delay: 0.1 });
+        tween({ from: 0.15, to: 0.62, dur: 1.2, ease: easeOutExpo, set: (v) => (glowAmt = v), delay: 0.2 });
+        if (!raf && active) raf = requestAnimationFrame(frame);
+        throw err;
+      }
+      applyGate(tex);
       current = name;
       tween({ from: 0, to: 1, dur: 1.8, ease: easeOutExpo, set: setDoors, delay: 0.1 });
       tween({ from: 0.15, to: 0.62, dur: 1.4, ease: easeOutExpo, set: (v) => (glowAmt = v), delay: 0.2 });

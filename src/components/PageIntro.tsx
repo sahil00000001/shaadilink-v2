@@ -1,8 +1,9 @@
-import Link from 'next/link';
+import Link from '@/components/IntentLink';
 import type { ReactNode } from 'react';
 import { Split } from './Text';
 import JsonLd, { breadcrumbLd } from './JsonLd';
 import { SITE } from '@/lib/site';
+import { preloadItalic } from '@/lib/fonts';
 
 type Crumb = { name: string; href: string };
 
@@ -13,6 +14,7 @@ export default function PageIntro({
   title: string; lead?: ReactNode; eyebrow?: ReactNode; crumbs?: Crumb[]; night?: boolean; actions?: ReactNode; aside?: ReactNode; compact?: boolean;
 }) {
   const trail = [{ name: 'Home', href: '/' }, ...crumbs];
+  preloadItalic(title);
   return (
     <section className={`intro ${night ? 'night surface-night' : 'surface-paper'} grain ${aside ? 'intro--aside' : ''} ${compact ? 'intro--compact' : ''}`}>
       <div className="wrap intro__inner">
@@ -29,9 +31,9 @@ export default function PageIntro({
             </nav>
           ) : null}
           {eyebrow ? <p className="label">{eyebrow}</p> : null}
-          <Split as="h1" text={title} className="intro__title" />
-          {lead ? <div className="lead rise" data-reveal="" style={{ ['--d' as string]: '220ms' }}>{lead}</div> : null}
-          {actions ? <div className="cluster intro__actions rise" data-reveal="" style={{ ['--d' as string]: '320ms' }}>{actions}</div> : null}
+          <Split as="h1" text={title} className="intro__title" now />
+          {lead ? <div className="lead enter" style={{ ['--d' as string]: '200ms' }}>{lead}</div> : null}
+          {actions ? <div className="cluster intro__actions enter" style={{ ['--d' as string]: '300ms' }}>{actions}</div> : null}
         </div>
         {aside ? <div className="intro__aside">{aside}</div> : null}
       </div>

@@ -24,6 +24,8 @@ for (const form of FORMS) {
       const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-first-run'] });
       const page = await browser.newPage();
       await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+      // A/B: INJECT='css' adds a stylesheet before the page's own code runs
+      if (process.env.INJECT) await page.evaluateOnNewDocument((c) => { const add = () => { const st = document.createElement('style'); st.textContent = c; (document.head || document.documentElement).appendChild(st); }; if (document.documentElement) add(); else document.addEventListener('readystatechange', add, { once: true }); }, process.env.INJECT);
       const config = form === 'desktop' ? desktopConfig : undefined;
       const flow = await startFlow(page, { config, flags: { onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'] } });
       await flow.navigate(BASE + route);

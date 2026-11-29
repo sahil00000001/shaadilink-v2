@@ -20,7 +20,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 }
 
 export default function Footer() {
-  const year = 2026;
+  const year = new Date().getFullYear();
   return (
     <footer className="site-footer night grain">
       <div className="wrap">

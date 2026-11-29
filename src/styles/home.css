@@ -12,6 +12,13 @@
    last pinned scene (album) — placeholder heights above a pin would shift
    ScrollTrigger's measured start/end positions. */
 .features, .traditions, .pband, #faq, .finale { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+/* The sections between the hero and the last pin also skip layout at load — until the scroll story
+   starts (HomeMotion adds .cv-off on the first scroll/touch and measures true heights for its pins).
+   The first screen paints without laying out the whole page underneath it. */
+html:not(.cv-off) .manifesto { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+html:not(.cv-off) .openings, html:not(.cv-off) .album { content-visibility: auto; contain-intrinsic-size: auto 100svh; }
+html:not(.cv-off) .collection { content-visibility: auto; contain-intrinsic-size: auto 1600px; }
+html:not(.cv-off) .band { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 
 /* ---------------------------------------------------------------- hero */
 .hero { position: relative; height: 175svh; background: var(--kohl-950); }
@@ -24,7 +31,7 @@
     radial-gradient(50% 60% at 0% 0%, rgba(58, 50, 42, 0.5), transparent 70%),
     var(--kohl-950);
 }
-.hero__bg::after { content: ''; position: absolute; inset: 0; background-image: var(--grain); background-size: 180px; opacity: 0.05; mix-blend-mode: screen; }
+.hero__bg::after { content: ''; position: absolute; inset: 0; background: #fff4dc; opacity: 0.06; mix-blend-mode: screen; -webkit-mask: var(--grain) 0 0 / 180px; mask: var(--grain) 0 0 / 180px; }
 .hero__stage {
   position: absolute; z-index: 1;
   top: calc(50% + var(--header-h) / 2); right: clamp(1.5rem, 9vw, 11rem);
@@ -33,7 +40,12 @@
   transform-origin: 50% 46%;
 }
 .hero__poster, .hero__poster img { display: block; width: 100%; height: 100%; }
-.hero__poster img { object-fit: cover; box-shadow: 0 70px 120px -50px rgba(0, 0, 0, 0.9); transition: opacity 0.7s var(--ease-out) 0.25s; }
+.hero__poster img { object-fit: cover; transition: opacity 0.7s var(--ease-out) 0.25s; }
+/* first paint: the gate rises into its own opening (the doorway signature), the headline is already there */
+.hero__poster { overflow: hidden; box-shadow: 0 70px 120px -50px rgba(0, 0, 0, 0.9); transition: box-shadow 0.7s var(--ease-out) 0.25s; }
+.hero[data-mode='3d'] .hero__poster { box-shadow: none; }
+.hero__poster img { animation: poster-rise 1.3s var(--ease-door) 0.05s both; }
+@keyframes poster-rise { from { transform: translateY(101%) scale(1.08); } to { transform: none; } }
 .hero__foil { position: absolute; inset: -12px; border: 1px solid rgba(226, 198, 136, 0.28); pointer-events: none; transition: opacity 0.6s; }
 .hero__canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s var(--ease-out); pointer-events: none; }
 .hero[data-mode='3d'] .hero__canvas { opacity: 1; }
@@ -101,7 +113,7 @@
   .hero__stage { left: 0; right: 0; top: var(--header-h); width: 100%; height: auto; transform: none; transform-origin: 50% 38%; }
   .hero[data-mode='poster'] .hero__stage { transform: scale(calc(1 + var(--p) * 2.2)); }
   .hero__foil { display: none; }
-  .hero__poster img { box-shadow: none; }
+  .hero__poster { box-shadow: none; }
   .hero__copy { bottom: 1.75rem; }
   .hero__copy::before { inset: -9rem 0 -2rem; background: linear-gradient(transparent, rgba(11, 9, 7, 0.82) 34%, var(--kohl-950) 70%); }
   .hero__title { font-size: clamp(2.6rem, 13vw, 3.6rem); line-height: 0.92; }
@@ -120,7 +132,8 @@
 }
 
 /* ------------------------------------------------------------- threshold */
-.manifesto { position: relative; background: radial-gradient(60% 50% at 20% 100%, rgba(163, 22, 52, 0.12), transparent 70%), var(--kohl-900); padding-bottom: clamp(6rem, 14vw, 12rem); }
+/* the deep bottom margin is the doorstep: the rangoli blooms there, clear of the words */
+.manifesto { position: relative; background: radial-gradient(60% 50% at 20% 100%, rgba(163, 22, 52, 0.12), transparent 70%), var(--kohl-900); padding-bottom: clamp(11rem, 24vw, 20rem); }
 .manifesto__inner { padding-top: clamp(3rem, 8vw, 7rem); }
 .manifesto .label { margin-bottom: 2rem; }
 .manifesto__text { font-family: var(--font-display); font-size: clamp(2rem, 4.3vw, 4.4rem); line-height: 1.13; letter-spacing: -0.015em; max-width: 30ch; }

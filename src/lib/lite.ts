@@ -3,7 +3,7 @@ import type { LiteCollection, LiteDesign } from '@/components/DesignBrowser';
 
 /** The subset of each design the browser needs on the client. */
 export const toLite = (d: Design): LiteDesign => ({
-  slug: d.slug, name: d.name, format: d.format, tier: d.tier, image: d.image, alt: d.alt,
+  slug: d.slug, name: d.name, format: d.format, formatLabel: d.formatLabel, tier: d.tier, image: d.image, alt: d.alt,
   demo: d.demo, trending: d.trending, classic: d.classic,
   occasions: d.occasions, kinds: d.weddingKinds, collections: d.collections,
 });

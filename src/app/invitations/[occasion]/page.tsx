@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { withOg } from '@/lib/meta';
 import { notFound } from 'next/navigation';
 import OccasionView from '@/components/OccasionView';
 import { occasions, designsFor } from '@/lib/catalog';
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { occasion } = await params;
   const o = occasions.find((x) => x.slug === occasion);
   if (!o) return {};
-  return { title: o.title, description: o.description, alternates: { canonical: `/invitations/${o.slug}/` } };
+  return withOg({ title: o.title, description: o.description, alternates: { canonical: `/invitations/${o.slug}/` } });
 }
 
 /** Turn the catalogue's plain h1 into an editorial line with one emphasised word. */

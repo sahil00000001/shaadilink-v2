@@ -32,6 +32,17 @@ export default function HomeMotion() {
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
+      // Pinning inserts thousands of pixels of scroll space above everything after the pins. When
+      // the visitor is already further down (a /#faq link, back-navigation restoring the scroll),
+      // keep what they are looking at in place instead of letting it jump a few sections away.
+      const hash = window.location.hash.slice(1);
+      const target = hash ? document.getElementById(decodeURIComponent(hash)) : null;
+      const near = target && Math.abs(target.getBoundingClientRect().top) < window.innerHeight ? target : null;
+      const anchor = near ||
+        (window.scrollY > window.innerHeight ? document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 3)?.closest('section') : null);
+      const before = anchor ? anchor.getBoundingClientRect().top : 0;
+      // sections above the pins skipped layout until now (home.css): give them their true heights first
+      document.documentElement.classList.add('cv-off');
       const mm = gsap.matchMedia();
 
       mm.add({ motion: '(prefers-reduced-motion: no-preference)', wide: '(min-width: 900px)' }, (ctx) => {
@@ -115,6 +126,12 @@ export default function HomeMotion() {
         });
       });
 
+      if (anchor) {
+        ScrollTrigger.refresh();
+        const shift = anchor.getBoundingClientRect().top - before;
+        if (Math.abs(shift) > 2) window.scrollTo({ top: window.scrollY + shift, behavior: 'instant' });
+      }
+
       // fonts and lazy images change layout: refresh measurements once settled
       document.fonts?.ready.then(() => ScrollTrigger.refresh());
       window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
@@ -122,7 +139,7 @@ export default function HomeMotion() {
       revert = () => mm.revert();
     }
 
-    return () => { cancelled = true; triggers.forEach((t) => window.removeEventListener(t, start)); revert?.(); };
+    return () => { cancelled = true; triggers.forEach((t) => window.removeEventListener(t, start)); revert?.(); document.documentElement.classList.remove('cv-off'); };
   }, []);
 
   return null;
